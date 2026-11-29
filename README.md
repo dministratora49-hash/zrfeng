@@ -637,15 +637,6 @@ Socket.IO + SQLite 跑不起来，所以改写成 **Durable Objects + Workers �
 - **分发衍生作品时必须同样以 GPLv3 开源**，并保留本声明与版权信息
 - 本项目按「原样」提供，**不承担任何担保责任**，作者不对使用后果负责
 
-## 📢 商用请标注来源
-
-如果你的项目用到了本站的代码、界面或资源（哪怕只是借鉴了一部分），**请在显著位置标注来源**：
-
-> 本项目基于 [zrfeng.top](https://www.zrfeng.top)（[github.com/dministratora49-hash/zrfeng](https://github.com/dministratora49-hash/zrfeng)）开发，
-> 遵循 GPLv3 协议开源。
-
-这是 GPLv3 本身的要求，也希望后来的人能找到原作者。
-
 ## 🙏 第三方项目
 
 本项目借鉴 / 使用了以下开源项目：
