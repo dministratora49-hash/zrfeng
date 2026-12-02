@@ -1,0 +1,242 @@
+/* ============================================================================
+   legacy.css —— 给不支持 CSS 变量 / data-theme 选择器的老浏览器兜底
+   ----------------------------------------------------------------------------
+   为什么需要这个文件：
+
+     站点现在只有一套 Material You 主题，配色全部在 /android.css 里，
+     通过 CSS 变量（--md-surface 等）和 html[data-theme="android"] 前缀实现。
+     这两样东西 IE（以及部分老旧 WebView）都不支持：
+       · var() / custom properties —— IE 全系不支持
+       · html[data-theme="android"] —— IE 解析不了属性选择器里的自定义属性名
+
+     结果是 android.css 整份失效，页面退回各页自己 <style> 里写死的深色配色 ——
+     也就是用户看到的「显示的是已经删掉的旧主题」。
+
+     本文件用**纯具体色值 + 最低限度的选择器**重新覆盖关键元素，
+     不依赖 var()、不依赖 data-theme，让老浏览器至少是「浅色 M3 观感」。
+
+   加载方式：只在 IE 下经条件注释加载（见各页面 <head>），
+   现代浏览器完全不会请求这个文件。
+   ============================================================================ */
+
+/* ---------- 基础画布 ---------- */
+body {
+  background: #fbfcfe !important;
+  color: #1a1c1e !important;
+  font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif !important;
+}
+
+/* 首页那些装饰层（粒子画布、光斑）在浅色底下会糊成一片，直接隐藏 */
+#p,
+.atm {
+  display: none !important;
+}
+
+/* ---------- 通用容器 ---------- */
+.wrap,
+.card,
+.panel,
+.box,
+.stat {
+  background: #ffffff !important;
+  border-color: #c1c7cc !important;
+  color: #1a1c1e !important;
+}
+
+.card:hover {
+  border-color: #71787d !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08) !important;
+}
+
+/* ---------- 文字 ---------- */
+h1, h2, h3, h4 {
+  color: #1a1c1e !important;
+  background: none !important;
+  -webkit-text-fill-color: #1a1c1e !important;
+}
+
+.sub,
+.meta,
+.desc,
+.hint,
+small,
+footer {
+  color: #41484d !important;
+}
+
+/* 首页大标题原来是渐变文字，IE 下会整块消失，强制回实色 */
+h1 {
+  color: #1a1c1e !important;
+}
+
+/* ---------- 强调色 ---------- */
+a,
+.accent,
+.clock-time,
+.card-label,
+.timer-tag,
+.visitor-num,
+.badge {
+  color: #00658f !important;
+}
+
+.badge,
+.timer-tag {
+  background: #c9e6ff !important;
+  border-color: #c1c7cc !important;
+}
+
+/* ---------- 按钮 ---------- */
+button,
+.btn,
+.back,
+.back-btn,
+.linkbtn {
+  background: #ffffff !important;
+  border: 1px solid #71787d !important;
+  color: #00658f !important;
+  border-radius: 8px !important;
+  padding: 6px 14px !important;
+  cursor: pointer !important;
+}
+
+button:hover,
+.btn:hover,
+.back:hover {
+  background: #edf2f7 !important;
+}
+
+/* 危险操作保留红色语义 */
+button.warn,
+.warn,
+.del,
+.danger {
+  border-color: #ba1a1a !important;
+  color: #ba1a1a !important;
+  background: #ffdad6 !important;
+}
+
+/* ---------- 顶部状态栏 ---------- */
+#dsh-status-bar {
+  background: #f3f6fa !important;
+  border-bottom: 1px solid #c1c7cc !important;
+  color: #41484d !important;
+  /* 老浏览器不支持 backdrop-filter，给个实色避免半透明看起来脏 */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#dsh-status-bar .sb-btn,
+#dsh-status-bar a {
+  color: #00658f !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+#dsh-status-bar .sb-lang select {
+  background: #ffffff !important;
+  color: #00658f !important;
+  border: 1px solid #c1c7cc !important;
+  border-radius: 999px !important;
+  /* 原样式用 CSS 渐变画箭头，IE 不支持，改成文字箭头 */
+  background-image: none !important;
+  padding: 3px 8px !important;
+}
+
+/* 状态点保留颜色语义（红/黄/绿） */
+#dsh-status-bar .sb-dot.red { background: #ba1a1a !important; }
+#dsh-status-bar .sb-dot.yellow { background: #b26a00 !important; }
+#dsh-status-bar .sb-dot.green { background: #1b6e3c !important; }
+
+/* ---------- 弹窗遮罩与卡片 ---------- */
+.mask {
+  background: rgba(0, 0, 0, .32) !important;
+  /* 老浏览器不认 backdrop-filter，别让它变成不透明白板 */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.modal,
+.m-card,
+.bm-card,
+.bn-card,
+.mt-card,
+.wn-card {
+  background: #ffffff !important;
+  border: 1px solid #c1c7cc !important;
+  color: #1a1c1e !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .1) !important;
+  border-radius: 16px !important;
+}
+
+/* ---------- 表单控件 ---------- */
+input,
+textarea,
+select {
+  background: #ffffff !important;
+  color: #1a1c1e !important;
+  border: 1px solid #c1c7cc !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  /* 去掉 IE 自带的立体边框 */
+  box-shadow: none !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #00658f !important;
+  outline-offset: 1px;
+}
+
+/* IE10/11 在 input 上会画一个清除按钮，样式很难看，去掉 */
+input::-ms-clear,
+input::-ms-reveal {
+  display: none !important;
+}
+
+/* ---------- 提示条 ---------- */
+.notice {
+  background: #fff8e1 !important;
+  border-color: #b26a00 !important;
+  color: #6b4a00 !important;
+}
+
+.msg.ok { color: #1b6e3c !important; }
+.msg.err, .err { color: #ba1a1a !important; }
+
+/* ---------- 消息 / 公告卡片 ---------- */
+.m-bubble,
+.nt,
+.member,
+.tk-item {
+  background: #f3f6fa !important;
+  border-color: #c1c7cc !important;
+  color: #1a1c1e !important;
+}
+
+/* 自己发的消息用主色浅底区分 */
+.m.mine .m-bubble {
+  background: #c9e6ff !important;
+}
+
+/* ---------- 页脚 ---------- */
+footer {
+  color: #71787d !important;
+  border-top-color: #c1c7cc !important;
+}
+
+/* ---------- 视觉兜底：隐藏依赖现代特性的装饰 ---------- */
+/* 老浏览器下这些要么不渲染、要么糊成一团，不如去掉 */
+.fade,
+.pulse {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* 玻璃拟态（blur）在 IE 下没有意义 */
+[style*="backdrop-filter"],
+.glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

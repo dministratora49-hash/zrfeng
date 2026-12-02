@@ -2,8 +2,33 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 主題固定為「原生安卓」；舊的亮色 / 暗色已下線，舊值一律當成 android，避免閃色 */(function(){document.documentElement.setAttribute('data-theme','android');})();</script>
+<script>/* 老浏览器（IE 等）缺少 fetch / Promise，页面里的联网功能会一个个抛错。
+   这里统一拦一道：给出一次提示，并把 fetch 换成永远 reject 的桩，
+   让各页面自己的 .catch 正常走错误分支，而不是抛 ReferenceError 炸掉整段脚本。 */
+(function () {
+  if (typeof fetch === 'function' && typeof Promise === 'function') return;
+  if (!window.fetch) {
+    window.fetch = function () {
+      return { then: function () { return this; }, catch: function (fn) { try { fn(); } catch (e) {} return this; } };
+    };
+  }
+  window.__dshLegacyBrowser = true;
+  // 顶部挂一条静态提示（不依赖任何框架），说明为什么按钮点了没反应
+  function showBanner() {
+    var b = document.createElement('div');
+    b.setAttribute('style',
+      'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;padding:10px 14px;' +
+      'background:#fff8e1;color:#6b4a00;border-top:1px solid #b26a00;' +
+      'font:13px/1.6 "Microsoft YaHei",sans-serif;text-align:center');
+    b.textContent = '你的浏览器版本过旧，登录、公告等功能可能无法使用。建议升级到新版 Chrome、Edge 或 Firefox。';
+    document.body.appendChild(b);
+  }
+  if (document.body) showBanner();
+  else if (document.addEventListener) document.addEventListener('DOMContentLoaded', showBanner);
+})();</script>
 <title>www.zrfeng.top主站點</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -52,6 +77,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;lette
 @media(max-width:520px){.timer-grid{grid-template-columns:repeat(3,1fr)}.clock-box{top:40px;right:12px;padding:8px 12px}}
 </style>
 <link rel="stylesheet" href="/android.css">
+<!--[if lt IE 10]><link rel="stylesheet" href="/legacy.css"><![endif]-->
 </head>
 <body>
 <canvas id="p"></canvas>

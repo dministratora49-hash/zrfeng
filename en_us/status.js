@@ -1397,11 +1397,30 @@
     }
   }
 
+  /**
+   * Legacy browser capability check (IE / old Android WebView).
+   * status.js relies on fetch + Promise to pull /api/status; without them it
+   * throws ReferenceError and takes the theme + language switcher down with it.
+   * Bail out early: apply the theme locally, then stop — the page itself still works.
+   */
+  function hasModernApis() {
+    return typeof fetch === 'function'
+      && typeof Promise === 'function'
+      && typeof Object.assign === 'function';
+  }
+
   function boot() {
-    // 先落地已保存的主题（页面 <head> 里还有一段内联脚本做更早的一次，避免闪白）
+    // Apply the saved theme first (an inline script in <head> does an earlier pass to avoid flash)
     applyTheme(readTheme(), false);
+
+    if (!hasModernApis()) {
+      // Old browser: theme applied, skip every network-dependent feature silently.
+      return;
+    }
     // 老用户还在用已下线的旧主题 → 提示一次并切到新主题（用新主题的人看不到）
-    warnLegacyTheme();
+    // ⚠️ 必须放在能力检测之后：老浏览器渲染不出新主题，
+    //    在这种环境里弹「请改用新主题」只会让人困惑 —— 他切了也没变化。
+    if (hasModernApis()) warnLegacyTheme();
     // 同浏览器别的标签页切了主题，这里跟着变
     window.addEventListener('storage', function (e) {
       if (e.key === THEME_KEY) applyTheme(readTheme(), false);

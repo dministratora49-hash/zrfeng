@@ -1395,11 +1395,34 @@
     }
   }
 
+  /**
+   * 老浏览器能力检测。
+   * status.js 全程用 fetch + Promise 拉 /api/status；IE / 老 Android WebView
+   * 没有这两个 API，直接跑会抛 ReferenceError，把后面的主题、语言选择器
+   * 一起带崩（表现为整个状态栏空着、主题没落地）。
+   *
+   * 这里提前判断：缺能力就只做「主题落地」这一件纯本地的事，
+   * 然后安静退出 —— 页面主体照常能看，只是没有登录状态那一条。
+   */
+  function hasModernApis() {
+    return typeof fetch === 'function'
+      && typeof Promise === 'function'
+      && typeof Object.assign === 'function';
+  }
+
   function boot() {
     // 先落地已保存的主题（页面 <head> 里还有一段内联脚本做更早的一次，避免闪白）
     applyTheme(readTheme(), false);
+
+    if (!hasModernApis()) {
+      // 老浏览器：主题已经落地，剩下的联网功能全部放弃。
+      // 不给用户弹任何提示 —— 他大概率只是打开看一页，不想被教育换浏览器。
+      return;
+    }
     // 老用户还在用已下线的旧主题 → 提示一次并切到新主题（用新主题的人看不到）
-    warnLegacyTheme();
+    // ⚠️ 必须放在能力检测之后：老浏览器渲染不出新主题，
+    //    在这种环境里弹「请改用新主题」只会让人困惑 —— 他切了也没变化。
+    if (hasModernApis()) warnLegacyTheme();
     // 同浏览器别的标签页切了主题，这里跟着变
     window.addEventListener('storage', function (e) {
       if (e.key === THEME_KEY) applyTheme(readTheme(), false);
