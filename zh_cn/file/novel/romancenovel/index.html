@@ -364,43 +364,43 @@
       '</div>';
   }
 
-  async function load() {
+  /* ES5 写法：IE 不支持 async/await，这里用 Promise 链。
+     * 行为与原实现完全一致：401/封禁/到期/无文件 分别给对应提示。 */
+  function load() {
     listEl.innerHTML = '<div class="loading">正在检查下载权限…</div>';
-    try {
-      var res = await fetch(SITE + '/api/downloads', {
-        credentials: 'same-origin',
-        headers: { accept: 'application/json' }
+    return fetch(SITE + '/api/downloads', {
+      credentials: 'same-origin',
+      headers: { accept: 'application/json' }
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (res.status === 401 || data.needLogin) {
+          loaded = false;
+          notice(data.message || '登录后即可直接下载', true);
+          return;
+        }
+        if (data.banned) {
+          loaded = true;
+          notice(data.message || '该账户已被封禁，请联系管理员', false);
+          return;
+        }
+        if (data.blocked) {
+          loaded = true;
+          notice(data.message || '账户试用期已到，请联系管理员以激活账户', false);
+          return;
+        }
+        if (!data.ok) throw new Error(data.message || '加载失败');
+        loaded = true;
+        if (!data.file || !data.file.available) {
+          notice('文件尚未上传，请联系管理员', false);
+          return;
+        }
+        renderDownload(data.file);
       });
-      var data = await res.json();
-
-      if (res.status === 401 || data.needLogin) {
-        loaded = false;
-        notice(data.message || '登录后即可直接下载', true);
-        return;
-      }
-      if (data.banned) {
-        loaded = true;
-        notice(data.message || '该账户已被封禁，请联系管理员', false);
-        return;
-      }
-      if (data.blocked) {
-        loaded = true;
-        notice(data.message || '账户试用期已到，请联系管理员以激活账户', false);
-        return;
-      }
-      if (!data.ok) throw new Error(data.message || '加载失败');
-
-      loaded = true;
-      if (!data.file || !data.file.available) {
-        notice('文件尚未上传，请联系管理员', false);
-        return;
-      }
-      renderDownload(data.file);
-    } catch (e) {
+    })['catch'](function () {
       listEl.innerHTML =
         '<div class="need-login"><div class="nl-text">加载失败，请稍后重试</div>' +
         '<a class="nl-btn" href="' + SITE + '/login/">前往登录</a></div>';
-    }
+    });
   }
 
   dlBtn.addEventListener('click', open);

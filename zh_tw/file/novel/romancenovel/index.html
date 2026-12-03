@@ -364,43 +364,43 @@
       '</div>';
   }
 
-  async function load() {
-    listEl.innerHTML = '<div class="loading">正在檢查下載許可權…</div>';
-    try {
-      var res = await fetch(SITE + '/api/downloads', {
-        credentials: 'same-origin',
-        headers: { accept: 'application/json' }
+  /* ES5 写法：IE 不支持 async/await，这里用 Promise 链。
+     * 行为与原实现完全一致：401/封禁/到期/无文件 分别给对应提示。 */
+  function load() {
+    listEl.innerHTML = '<div class="loading">正在检查下载权限…</div>';
+    return fetch(SITE + '/api/downloads', {
+      credentials: 'same-origin',
+      headers: { accept: 'application/json' }
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (res.status === 401 || data.needLogin) {
+          loaded = false;
+          notice(data.message || '登入後即可直接下載', true);
+          return;
+        }
+        if (data.banned) {
+          loaded = true;
+          notice(data.message || '該賬戶已被封禁，請聯絡管理員', false);
+          return;
+        }
+        if (data.blocked) {
+          loaded = true;
+          notice(data.message || '賬戶試用期已到，請聯絡管理員以啟用賬戶', false);
+          return;
+        }
+        if (!data.ok) throw new Error(data.message || '載入失敗');
+        loaded = true;
+        if (!data.file || !data.file.available) {
+          notice('檔案尚未上傳，請聯絡管理員', false);
+          return;
+        }
+        renderDownload(data.file);
       });
-      var data = await res.json();
-
-      if (res.status === 401 || data.needLogin) {
-        loaded = false;
-        notice(data.message || '登入後即可直接下載', true);
-        return;
-      }
-      if (data.banned) {
-        loaded = true;
-        notice(data.message || '該賬戶已被封禁，請聯絡管理員', false);
-        return;
-      }
-      if (data.blocked) {
-        loaded = true;
-        notice(data.message || '賬戶試用期已到，請聯絡管理員以啟用賬戶', false);
-        return;
-      }
-      if (!data.ok) throw new Error(data.message || '載入失敗');
-
-      loaded = true;
-      if (!data.file || !data.file.available) {
-        notice('檔案尚未上傳，請聯絡管理員', false);
-        return;
-      }
-      renderDownload(data.file);
-    } catch (e) {
+    })['catch'](function () {
       listEl.innerHTML =
         '<div class="need-login"><div class="nl-text">載入失敗，請稍後重試</div>' +
         '<a class="nl-btn" href="' + SITE + '/login/">前往登入</a></div>';
-    }
+    });
   }
 
   dlBtn.addEventListener('click', open);

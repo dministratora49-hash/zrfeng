@@ -364,43 +364,43 @@
       '</div>';
   }
 
-  async function load() {
+  /* ES5 style: IE has no async/await, so this uses a Promise chain.
+   * Behaviour is identical to the previous async version. */
+  function load() {
     listEl.innerHTML = '<div class="loading">Checking download permission…</div>';
-    try {
-      var res = await fetch(SITE + '/api/downloads', {
-        credentials: 'same-origin',
-        headers: { accept: 'application/json' }
+    return fetch(SITE + '/api/downloads', {
+      credentials: 'same-origin',
+      headers: { accept: 'application/json' }
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (res.status === 401 || data.needLogin) {
+          loaded = false;
+          notice(data.message || 'Log in to download directly', true);
+          return;
+        }
+        if (data.banned) {
+          loaded = true;
+          notice(data.message || 'This account has been banned. Please contact the admin.', false);
+          return;
+        }
+        if (data.blocked) {
+          loaded = true;
+          notice(data.message || 'The trial period of this account has ended. Please contact the admin to activate it.', false);
+          return;
+        }
+        if (!data.ok) throw new Error(data.message || 'Failed to load');
+        loaded = true;
+        if (!data.file || !data.file.available) {
+          notice('The file has not been uploaded yet. Please contact the admin.', false);
+          return;
+        }
+        renderDownload(data.file);
       });
-      var data = await res.json();
-
-      if (res.status === 401 || data.needLogin) {
-        loaded = false;
-        notice(data.message || 'Log in to download directly', true);
-        return;
-      }
-      if (data.banned) {
-        loaded = true;
-        notice(data.message || 'This account has been banned. Please contact the admin.', false);
-        return;
-      }
-      if (data.blocked) {
-        loaded = true;
-        notice(data.message || 'The trial period of this account has ended. Please contact the admin to activate it.', false);
-        return;
-      }
-      if (!data.ok) throw new Error(data.message || 'Failed to load');
-
-      loaded = true;
-      if (!data.file || !data.file.available) {
-        notice('The file has not been uploaded yet. Please contact the admin.', false);
-        return;
-      }
-      renderDownload(data.file);
-    } catch (e) {
+    })['catch'](function () {
       listEl.innerHTML =
         '<div class="need-login"><div class="nl-text">Failed to load. Please try again later.</div>' +
         '<a class="nl-btn" href="/en_us/login/">Go to Log in</a></div>';
-    }
+    });
   }
 
   dlBtn.addEventListener('click', open);

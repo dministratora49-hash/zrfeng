@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<!--[if lt IE 11]><script src="/legacy-polyfill.js"></script><![endif]-->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 主题固定为「原生安卓」；旧的亮色 / 暗色已下线，老值一律当成 android，避免闪色 */(function(){document.documentElement.setAttribute('data-theme','android');})();</script>
 <script>/* 老浏览器（IE 等）缺少 fetch / Promise，页面里的联网功能会一个个抛错。
    这里统一拦一道：给出一次提示，并把 fetch 换成永远 reject 的桩，
    让各页面自己的 .catch 正常走错误分支，而不是抛 ReferenceError 炸掉整段脚本。 */
 (function () {
+  // polyfill 已经补上 fetch/Promise → 功能可用，不拦也不提示
   if (typeof fetch === 'function' && typeof Promise === 'function') return;
+  if (typeof window.Promise !== 'undefined' && typeof window.fetch === 'function') return;
   if (!window.fetch) {
     window.fetch = function () {
       return { then: function () { return this; }, catch: function (fn) { try { fn(); } catch (e) {} return this; } };
@@ -412,10 +415,16 @@
     </div>
   </div>
 
-<script>
+<script>function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 (function () {
   var SITE = 'https://www.zrfeng.top';
-  var cfg = { turnstile: false, turnstileSiteKey: '' };
+  var cfg = {
+    turnstile: false,
+    turnstileSiteKey: ''
+  };
 
   /* 登录 / 注册 / 验证成功后跳到哪：服务端按账户「所在地区」下发 site
    * （/zh_cn/ 或 /en_us/）；没下发就留在当前语种，不硬编码成中文站。 */
@@ -427,122 +436,208 @@
     var next = q.get('next') || '';
     var to = '';
     if (next && next.charAt(0) === '/' && next.charAt(1) !== '/') {
-      to = next;                       // 只接受站内绝对路径，挡掉 //evil.com
+      to = next; // 只接受站内绝对路径，挡掉 //evil.com
     } else if (data && data.site) {
       to = data.site;
     } else {
-      to = location.pathname.indexOf('/zh_tw/') === 0 ? '/zh_tw/'
-        : location.pathname.indexOf('/en_us/') === 0 ? '/en_us/'
-        : '/zh_cn/';
+      to = location.pathname.indexOf('/zh_tw/') === 0 ? '/zh_tw/' : location.pathname.indexOf('/en_us/') === 0 ? '/en_us/' : '/zh_cn/';
     }
     location.href = SITE + to;
   }
 
   /* ---------- 工具 ---------- */
-  function $(id) { return document.getElementById(id); }
+  function $(id) {
+    return document.getElementById(id);
+  }
   function show(el, text, type) {
     el.textContent = text;
     el.className = 'msg show ' + (type || 'ok');
   }
-  function hide(el) { el.className = 'msg'; el.textContent = ''; }
+  function hide(el) {
+    el.className = 'msg';
+    el.textContent = '';
+  }
 
-  async function api(path, options) {
+  /* ES5：返回 Promise。IE 不支持 async/await。 */
+  function api(path, options) {
     var opt = options || {};
-    var res = await fetch(SITE + path, {
+    return fetch(SITE + path, {
       method: opt.method || 'GET',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json'
+      },
       credentials: 'same-origin',
       body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (res) {
+      return res.json()['catch'](function () {
+        return {
+          ok: false,
+          message: '服务器响应异常'
+        };
+      }).then(function (data) {
+        return {
+          status: res.status,
+          data: data
+        };
+      });
     });
-    var data;
-    try { data = await res.json(); } catch (e) { data = { ok: false, message: '服务器响应异常' }; }
-    return { status: res.status, data: data };
   }
 
   /* ---------- 人机验证 ---------- */
-  var captcha = { login: {}, reg: {} };
-
-  async function loadCaptcha(which) {
-    var qEl = $(which === 'login' ? 'captchaQLogin' : 'captchaQReg');
-    var aEl = $(which === 'login' ? 'captchaALogin' : 'captchaAReg');
-    if (cfg.turnstile) { qEl.parentNode.classList.add('hide'); return; }
-    qEl.textContent = '加载中…';
-    if (aEl) aEl.value = '';
-    try {
-      var r = await api('/api/captcha');
-      if (r.data && r.data.ok && r.data.mode === 'math') {
-        captcha[which] = { id: r.data.id };
-        qEl.textContent = r.data.question;
-      } else {
-        qEl.textContent = '验证加载失败，点击 ↻ 重试';
-      }
-    } catch (e) {
-      qEl.textContent = '网络异常，点击 ↻ 重试';
-    }
+  var captcha = {
+    login: {},
+    reg: {}
+  };
+  function loadCaptcha(_x) {
+    return _loadCaptcha.apply(this, arguments);
   }
-
+  function _loadCaptcha() {
+    _loadCaptcha = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee9(which) {
+      var qEl, aEl, r, _t7;
+      return _regenerator().w(function (_context9) {
+        while (1) switch (_context9.p = _context9.n) {
+          case 0:
+            qEl = $(which === 'login' ? 'captchaQLogin' : 'captchaQReg');
+            aEl = $(which === 'login' ? 'captchaALogin' : 'captchaAReg');
+            if (!cfg.turnstile) {
+              _context9.n = 1;
+              break;
+            }
+            qEl.parentNode.classList.add('hide');
+            return _context9.a(2);
+          case 1:
+            qEl.textContent = '加载中…';
+            if (aEl) aEl.value = '';
+            _context9.p = 2;
+            _context9.n = 3;
+            return api('/api/captcha');
+          case 3:
+            r = _context9.v;
+            if (r.data && r.data.ok && r.data.mode === 'math') {
+              captcha[which] = {
+                id: r.data.id
+              };
+              qEl.textContent = r.data.question;
+            } else {
+              qEl.textContent = '验证加载失败，点击 ↻ 重试';
+            }
+            _context9.n = 5;
+            break;
+          case 4:
+            _context9.p = 4;
+            _t7 = _context9.v;
+            qEl.textContent = '网络异常，点击 ↻ 重试';
+          case 5:
+            return _context9.a(2);
+        }
+      }, _callee9, null, [[2, 4]]);
+    }));
+    return _loadCaptcha.apply(this, arguments);
+  }
   /* ---------- 邮箱即时校验 ---------- */
   var emailTimer = null;
   $('regEmail').addEventListener('input', function () {
     var el = $('emailHint');
     var v = this.value.trim();
     clearTimeout(emailTimer);
-    if (!v) { el.textContent = ''; el.className = 'hint'; return; }
-    emailTimer = setTimeout(async function () {
-      try {
-        var r = await api('/api/email-check', { method: 'POST', body: { email: v } });
-        if (r.data.ok) {
-          el.textContent = '✓ 该邮箱可用';
-          el.className = 'hint ok';
-        } else {
-          el.textContent = '✕ ' + r.data.message;
-          el.className = 'hint bad';
+    if (!v) {
+      el.textContent = '';
+      el.className = 'hint';
+      return;
+    }
+    emailTimer = setTimeout(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+      var r, _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
+          case 0:
+            _context.p = 0;
+            _context.n = 1;
+            return api('/api/email-check', {
+              method: 'POST',
+              body: {
+                email: v
+              }
+            });
+          case 1:
+            r = _context.v;
+            if (r.data.ok) {
+              el.textContent = '✓ 该邮箱可用';
+              el.className = 'hint ok';
+            } else {
+              el.textContent = '✕ ' + r.data.message;
+              el.className = 'hint bad';
+            }
+            _context.n = 3;
+            break;
+          case 2:
+            _context.p = 2;
+            _t = _context.v;
+            el.textContent = '';
+            el.className = 'hint';
+          case 3:
+            return _context.a(2);
         }
-      } catch (e) { el.textContent = ''; el.className = 'hint'; }
-    }, 320);
+      }, _callee, null, [[0, 2]]);
+    })), 320);
   });
 
   /* ---------- 发送验证码 ---------- */
   var sendTimer = 0;
-  $('btnSendCode').addEventListener('click', async function () {
-    var btn = this;
-    var email = $('regEmail').value.trim();
-    var hint = $('emailHint');
-
-    if (!email) {
-      hint.textContent = '✕ 请先填写邮箱';
-      hint.className = 'hint bad';
-      return;
-    }
-    if (cfg.turnstile && !window.turnstileAnswered) {
-      show($('msgReg'), '请先完成人机验证', 'err');
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '发送中…';
-    var payload = { email: email };
-    if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';
-    else {
-      payload.captchaId = captcha.reg.id;
-      payload.captchaAnswer = $('captchaAReg').value;
-    }
-
-    var r = await api('/api/send-code', { method: 'POST', body: payload });
-
-    if (r.data.ok) {
-      show($('msgReg'), r.data.message || '验证码已发送', 'ok');
-      sendTimer = 60;
-      tick();
-      loadCaptcha('reg'); /* 用完即换，防重放 */
-    } else {
-      show($('msgReg'), r.data.message || '发送失败', 'err');
-      btn.disabled = false;
-      btn.textContent = '发送验证码';
-      loadCaptcha('reg');
-    }
-  });
-
+  $('btnSendCode').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+    var btn, email, hint, payload, r;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.n) {
+        case 0:
+          btn = this;
+          email = $('regEmail').value.trim();
+          hint = $('emailHint');
+          if (email) {
+            _context2.n = 1;
+            break;
+          }
+          hint.textContent = '✕ 请先填写邮箱';
+          hint.className = 'hint bad';
+          return _context2.a(2);
+        case 1:
+          if (!(cfg.turnstile && !window.turnstileAnswered)) {
+            _context2.n = 2;
+            break;
+          }
+          show($('msgReg'), '请先完成人机验证', 'err');
+          return _context2.a(2);
+        case 2:
+          btn.disabled = true;
+          btn.textContent = '发送中…';
+          payload = {
+            email: email
+          };
+          if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';else {
+            payload.captchaId = captcha.reg.id;
+            payload.captchaAnswer = $('captchaAReg').value;
+          }
+          _context2.n = 3;
+          return api('/api/send-code', {
+            method: 'POST',
+            body: payload
+          });
+        case 3:
+          r = _context2.v;
+          if (r.data.ok) {
+            show($('msgReg'), r.data.message || '验证码已发送', 'ok');
+            sendTimer = 60;
+            tick();
+            loadCaptcha('reg'); /* 用完即换，防重放 */
+          } else {
+            show($('msgReg'), r.data.message || '发送失败', 'err');
+            btn.disabled = false;
+            btn.textContent = '发送验证码';
+            loadCaptcha('reg');
+          }
+        case 4:
+          return _context2.a(2);
+      }
+    }, _callee2, this);
+  })));
   function tick() {
     var btn = $('btnSendCode');
     if (sendTimer <= 0) {
@@ -557,156 +652,268 @@
   }
 
   /* ---------- 登录 ---------- */
-  $('formLogin').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var btn = $('btnLogin');
-    var msg = $('msgLogin');
-    hide(msg);
-
-    var payload = {
-      account: $('loginAccount').value.trim(),
-      password: $('loginPassword').value
+  $('formLogin').addEventListener('submit', /*#__PURE__*/function () {
+    var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(e) {
+      var btn, msg, payload, r;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.n) {
+          case 0:
+            e.preventDefault();
+            btn = $('btnLogin');
+            msg = $('msgLogin');
+            hide(msg);
+            payload = {
+              account: $('loginAccount').value.trim(),
+              password: $('loginPassword').value
+            };
+            if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';else {
+              payload.captchaId = captcha.login.id;
+              payload.captchaAnswer = $('captchaALogin').value;
+            }
+            btn.disabled = true;
+            btn.textContent = '登录中…';
+            _context3.n = 1;
+            return api('/api/login', {
+              method: 'POST',
+              body: payload
+            });
+          case 1:
+            r = _context3.v;
+            if (r.data.ok) {
+              show(msg, '登录成功，正在跳转…', 'ok');
+              setTimeout(function () {
+                goAfterAuth(r.data);
+              }, 700);
+            } else if (r.data.needDeviceKey) {
+              // 没有邮箱的账户：改用「管理员给的密钥」确认身份
+              show(msg, r.data.message || '我们无法认证你的身份，请输入管理员给你的密钥', 'err');
+              deviceKeyStep(r.data.ticket, btn);
+            } else if (r.data.blocked) {
+              // 检测到 VPN / 代理：账号已被封停，弹出专用提示
+              if (window.zrfengProxyBlock) window.zrfengProxyBlock(r.data.message);
+              show(msg, '检测到VPN或代理，账户已被封停', 'err');
+              btn.disabled = false;
+              btn.textContent = '登 录';
+              if (!cfg.turnstile) loadCaptcha('login');
+            } else if (r.data.needDeviceVerify) {
+              // 新设备：账号密码已通过，还要输一次发到邮箱的验证码
+              show(msg, r.data.message || '这是一台新设备，请输入邮箱验证码', 'ok');
+              deviceStep(r.data.ticket, btn);
+            } else {
+              show(msg, r.data.message || '登录失败', 'err');
+              btn.disabled = false;
+              btn.textContent = '登 录';
+              if (!cfg.turnstile) loadCaptcha('login');
+            }
+          case 2:
+            return _context3.a(2);
+        }
+      }, _callee3);
+    }));
+    return function (_x2) {
+      return _ref3.apply(this, arguments);
     };
-    if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';
-    else {
-      payload.captchaId = captcha.login.id;
-      payload.captchaAnswer = $('captchaALogin').value;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '登录中…';
-    var r = await api('/api/login', { method: 'POST', body: payload });
-
-    if (r.data.ok) {
-      show(msg, '登录成功，正在跳转…', 'ok');
-      setTimeout(function () { goAfterAuth(r.data); }, 700);
-    } else if (r.data.needDeviceKey) {
-      // 没有邮箱的账户：改用「管理员给的密钥」确认身份
-      show(msg, r.data.message || '我们无法认证你的身份，请输入管理员给你的密钥', 'err');
-      deviceKeyStep(r.data.ticket, btn);
-    } else if (r.data.blocked) {
-      // 检测到 VPN / 代理：账号已被封停，弹出专用提示
-      if (window.zrfengProxyBlock) window.zrfengProxyBlock(r.data.message);
-      show(msg, '检测到VPN或代理，账户已被封停', 'err');
-      btn.disabled = false;
-      btn.textContent = '登 录';
-      if (!cfg.turnstile) loadCaptcha('login');
-    } else if (r.data.needDeviceVerify) {
-      // 新设备：账号密码已通过，还要输一次发到邮箱的验证码
-      show(msg, r.data.message || '这是一台新设备，请输入邮箱验证码', 'ok');
-      deviceStep(r.data.ticket, btn);
-    } else {
-      show(msg, r.data.message || '登录失败', 'err');
-      btn.disabled = false;
-      btn.textContent = '登 录';
-      if (!cfg.turnstile) loadCaptcha('login');
-    }
-  });
+  }());
 
   /* ---------- 新设备登录验证 ---------- */
   var devTicket = null;
-
   function deviceStep(ticket, loginBtn) {
     devTicket = ticket;
     var wrap = document.createElement('div');
     wrap.id = 'devBox';
     wrap.style.cssText = 'margin-top:14px;padding:14px;border:1px solid rgba(0,255,140,.35);border-radius:12px;background:rgba(0,255,140,.05)';
-    wrap.innerHTML =
-      '<div style="font-size:13px;color:#a9c6b8;margin-bottom:8px">这台设备是第一次登录，请输入发送到你邮箱的 6 位验证码：</div>' +
-      '<input id="devCode" inputmode="numeric" maxlength="6" placeholder="000000" ' +
-      'style="width:100%;padding:11px 13px;border-radius:9px;border:1px solid rgba(0,255,140,.4);background:rgba(0,0,0,.45);color:#e8f5ee;font-size:18px;letter-spacing:7px;text-align:center;font-family:ui-monospace,monospace;margin-bottom:10px">' +
-      '<div style="display:flex;gap:10px">' +
-      '<button type="button" id="devResend" style="flex:1;padding:10px 0;border-radius:9px;border:1px solid rgba(0,255,140,.45);background:transparent;color:#00ff8c;font-size:13px;font-family:inherit;cursor:pointer">重新发送</button>' +
-      '<button type="button" id="devOk" style="flex:1;padding:10px 0;border-radius:9px;border:none;background:linear-gradient(135deg,#00ff8c,#00c96e);color:#04140c;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer">验证并登录</button>' +
-      '</div>';
+    wrap.innerHTML = '<div style="font-size:13px;color:#a9c6b8;margin-bottom:8px">这台设备是第一次登录，请输入发送到你邮箱的 6 位验证码：</div>' + '<input id="devCode" inputmode="numeric" maxlength="6" placeholder="000000" ' + 'style="width:100%;padding:11px 13px;border-radius:9px;border:1px solid rgba(0,255,140,.4);background:rgba(0,0,0,.45);color:#e8f5ee;font-size:18px;letter-spacing:7px;text-align:center;font-family:ui-monospace,monospace;margin-bottom:10px">' + '<div style="display:flex;gap:10px">' + '<button type="button" id="devResend" style="flex:1;padding:10px 0;border-radius:9px;border:1px solid rgba(0,255,140,.45);background:transparent;color:#00ff8c;font-size:13px;font-family:inherit;cursor:pointer">重新发送</button>' + '<button type="button" id="devOk" style="flex:1;padding:10px 0;border-radius:9px;border:none;background:linear-gradient(135deg,#00ff8c,#00c96e);color:#04140c;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer">验证并登录</button>' + '</div>';
     var host = loginBtn.closest('form') || loginBtn.parentNode;
     host.appendChild(wrap);
-    if (loginBtn) { loginBtn.disabled = true; }
+    if (loginBtn) {
+      loginBtn.disabled = true;
+    }
     var input = document.getElementById('devCode');
     if (input) input.focus();
-    document.getElementById('devOk').onclick = function () { doDeviceVerify(); };
-    document.getElementById('devResend').onclick = function () { resendDeviceCode(this); };
-    if (input) input.onkeydown = function (e) { if (e.key === 'Enter') doDeviceVerify(); };
+    document.getElementById('devOk').onclick = function () {
+      doDeviceVerify();
+    };
+    document.getElementById('devResend').onclick = function () {
+      resendDeviceCode(this);
+    };
+    if (input) input.onkeydown = function (e) {
+      if (e.key === 'Enter') doDeviceVerify();
+    };
   }
-
-  async function doDeviceVerify() {
-    var msg = $('msgLogin');
-    var code = (document.getElementById('devCode') || {}).value || '';
-    if (!/^\d{6}$/.test(code.trim())) { if (msg) show(msg, '请输入 6 位验证码', 'err'); return; }
-    var btn = document.getElementById('devOk');
-    if (btn) btn.disabled = true;
-    try {
-      var r = await api('/api/login/verify', { method: 'POST', body: { ticket: devTicket, code: code.trim() } });
-      if (r.data.ok) {
-        if (msg) show(msg, '验证通过，正在跳转…', 'ok');
-        setTimeout(function () { goAfterAuth(r.data); }, 700);
-      } else {
-        if (msg) show(msg, r.data.message || '验证失败', 'err');
-        if (btn) btn.disabled = false;
-      }
-    } catch (e) {
-      if (msg) show(msg, '网络错误', 'err');
-      if (btn) btn.disabled = false;
-    }
+  function doDeviceVerify() {
+    return _doDeviceVerify.apply(this, arguments);
   }
-
-  async function resendDeviceCode(el) {
-    var msg = $('msgLogin');
-    el.disabled = true;
-    try {
-      var r = await api('/api/login/verify', { method: 'POST', body: { ticket: devTicket, resend: true } });
-      if (msg) show(msg, r.data.message || '已重新发送', r.data.ok ? 'ok' : 'err');
-    } catch (e) {
-      if (msg) show(msg, '网络错误', 'err');
-    }
-    setTimeout(function () { el.disabled = false; }, 3000);
+  function _doDeviceVerify() {
+    _doDeviceVerify = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee0() {
+      var msg, code, btn, r, _t8;
+      return _regenerator().w(function (_context0) {
+        while (1) switch (_context0.p = _context0.n) {
+          case 0:
+            msg = $('msgLogin');
+            code = (document.getElementById('devCode') || {}).value || '';
+            if (/^\d{6}$/.test(code.trim())) {
+              _context0.n = 1;
+              break;
+            }
+            if (msg) show(msg, '请输入 6 位验证码', 'err');
+            return _context0.a(2);
+          case 1:
+            btn = document.getElementById('devOk');
+            if (btn) btn.disabled = true;
+            _context0.p = 2;
+            _context0.n = 3;
+            return api('/api/login/verify', {
+              method: 'POST',
+              body: {
+                ticket: devTicket,
+                code: code.trim()
+              }
+            });
+          case 3:
+            r = _context0.v;
+            if (r.data.ok) {
+              if (msg) show(msg, '验证通过，正在跳转…', 'ok');
+              setTimeout(function () {
+                goAfterAuth(r.data);
+              }, 700);
+            } else {
+              if (msg) show(msg, r.data.message || '验证失败', 'err');
+              if (btn) btn.disabled = false;
+            }
+            _context0.n = 5;
+            break;
+          case 4:
+            _context0.p = 4;
+            _t8 = _context0.v;
+            if (msg) show(msg, '网络错误', 'err');
+            if (btn) btn.disabled = false;
+          case 5:
+            return _context0.a(2);
+        }
+      }, _callee0, null, [[2, 4]]);
+    }));
+    return _doDeviceVerify.apply(this, arguments);
   }
-
+  function resendDeviceCode(_x3) {
+    return _resendDeviceCode.apply(this, arguments);
+  }
+  function _resendDeviceCode() {
+    _resendDeviceCode = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee1(el) {
+      var msg, r, _t9;
+      return _regenerator().w(function (_context1) {
+        while (1) switch (_context1.p = _context1.n) {
+          case 0:
+            msg = $('msgLogin');
+            el.disabled = true;
+            _context1.p = 1;
+            _context1.n = 2;
+            return api('/api/login/verify', {
+              method: 'POST',
+              body: {
+                ticket: devTicket,
+                resend: true
+              }
+            });
+          case 2:
+            r = _context1.v;
+            if (msg) show(msg, r.data.message || '已重新发送', r.data.ok ? 'ok' : 'err');
+            _context1.n = 4;
+            break;
+          case 3:
+            _context1.p = 3;
+            _t9 = _context1.v;
+            if (msg) show(msg, '网络错误', 'err');
+          case 4:
+            setTimeout(function () {
+              el.disabled = false;
+            }, 3000);
+          case 5:
+            return _context1.a(2);
+        }
+      }, _callee1, null, [[1, 3]]);
+    }));
+    return _resendDeviceCode.apply(this, arguments);
+  }
   /* ---------- 无邮箱账户：管理员密钥 ---------- */
   function deviceKeyStep(ticket, loginBtn) {
     devTicket = ticket;
     var wrap = document.createElement('div');
     wrap.id = 'devKeyBox';
     wrap.style.cssText = 'margin-top:14px;padding:14px;border:1px solid rgba(255,120,120,.4);border-radius:12px;background:rgba(255,80,80,.05)';
-    wrap.innerHTML =
-      '<div style="font-size:13px;color:#e0b0b0;margin-bottom:10px;line-height:1.7">' +
-        '这个账户没有绑定邮箱，无法发送验证码。<br>请输入<b>管理员给你的密钥</b>以确认身份：' +
-      '</div>' +
-      '<input id="devKey" placeholder="管理员给你的密钥" autocomplete="off" ' +
-      'style="width:100%;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,120,120,.45);background:rgba(0,0,0,.45);color:#e8f5ee;font-size:15px;margin-bottom:10px">' +
-      '<button type="button" id="devKeyOk" style="width:100%;padding:11px 0;border-radius:9px;border:none;background:linear-gradient(135deg,#00ff8c,#00c96e);color:#04140c;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer">确认身份</button>';
+    wrap.innerHTML = '<div style="font-size:13px;color:#e0b0b0;margin-bottom:10px;line-height:1.7">' + '这个账户没有绑定邮箱，无法发送验证码。<br>请输入<b>管理员给你的密钥</b>以确认身份：' + '</div>' + '<input id="devKey" placeholder="管理员给你的密钥" autocomplete="off" ' + 'style="width:100%;padding:11px 13px;border-radius:9px;border:1px solid rgba(255,120,120,.45);background:rgba(0,0,0,.45);color:#e8f5ee;font-size:15px;margin-bottom:10px">' + '<button type="button" id="devKeyOk" style="width:100%;padding:11px 0;border-radius:9px;border:none;background:linear-gradient(135deg,#00ff8c,#00c96e);color:#04140c;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer">确认身份</button>';
     var host = loginBtn.closest('form') || loginBtn.parentNode;
     host.appendChild(wrap);
     if (loginBtn) loginBtn.disabled = true;
     var input = document.getElementById('devKey');
-    if (input) { input.focus(); input.onkeydown = function (e) { if (e.key === 'Enter') doDeviceKey(); }; }
-    document.getElementById('devKeyOk').onclick = function () { doDeviceKey(); };
-  }
-
-  async function doDeviceKey() {
-    var msg = $('msgLogin');
-    var key = ((document.getElementById('devKey') || {}).value || '').trim();
-    if (!key) { if (msg) show(msg, '请输入密钥', 'err'); return; }
-    var btn = document.getElementById('devKeyOk');
-    if (btn) btn.disabled = true;
-    try {
-      var r = await api('/api/login/verify', { method: 'POST', body: { ticket: devTicket, key: key } });
-      if (r.data.ok) {
-        if (msg) show(msg, '身份确认，正在跳转…', 'ok');
-        setTimeout(function () { goAfterAuth(r.data); }, 700);
-      } else {
-        if (msg) show(msg, r.data.message || '你无权访问', 'err');
-        if (btn) btn.disabled = false;
-      }
-    } catch (e) {
-      if (msg) show(msg, '网络错误', 'err');
-      if (btn) btn.disabled = false;
+    if (input) {
+      input.focus();
+      input.onkeydown = function (e) {
+        if (e.key === 'Enter') doDeviceKey();
+      };
     }
+    document.getElementById('devKeyOk').onclick = function () {
+      doDeviceKey();
+    };
   }
-
+  function doDeviceKey() {
+    return _doDeviceKey.apply(this, arguments);
+  }
+  function _doDeviceKey() {
+    _doDeviceKey = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee10() {
+      var msg, key, btn, r, _t0;
+      return _regenerator().w(function (_context10) {
+        while (1) switch (_context10.p = _context10.n) {
+          case 0:
+            msg = $('msgLogin');
+            key = ((document.getElementById('devKey') || {}).value || '').trim();
+            if (key) {
+              _context10.n = 1;
+              break;
+            }
+            if (msg) show(msg, '请输入密钥', 'err');
+            return _context10.a(2);
+          case 1:
+            btn = document.getElementById('devKeyOk');
+            if (btn) btn.disabled = true;
+            _context10.p = 2;
+            _context10.n = 3;
+            return api('/api/login/verify', {
+              method: 'POST',
+              body: {
+                ticket: devTicket,
+                key: key
+              }
+            });
+          case 3:
+            r = _context10.v;
+            if (r.data.ok) {
+              if (msg) show(msg, '身份确认，正在跳转…', 'ok');
+              setTimeout(function () {
+                goAfterAuth(r.data);
+              }, 700);
+            } else {
+              if (msg) show(msg, r.data.message || '你无权访问', 'err');
+              if (btn) btn.disabled = false;
+            }
+            _context10.n = 5;
+            break;
+          case 4:
+            _context10.p = 4;
+            _t0 = _context10.v;
+            if (msg) show(msg, '网络错误', 'err');
+            if (btn) btn.disabled = false;
+          case 5:
+            return _context10.a(2);
+        }
+      }, _callee10, null, [[2, 4]]);
+    }));
+    return _doDeviceKey.apply(this, arguments);
+  }
   /* ---------- 忘记密码 ---------- */
-  var forgotCaptcha = { id: '', answer: '' };
-
+  var forgotCaptcha = {
+    id: '',
+    answer: ''
+  };
   function showForgot(on) {
     $('formLogin').className = on ? 'hide' : '';
     $('formReg').className = 'hide';
@@ -719,7 +926,6 @@
       if (el) el.focus();
     }
   }
-
   function switchForgot(which) {
     var isCode = which === 'code';
     $('fmCode').className = 'tab' + (isCode ? ' on' : '');
@@ -727,150 +933,314 @@
     $('paneCode').className = isCode ? '' : 'hide';
     $('paneMail').className = isCode ? 'hide' : '';
   }
-
-  async function loadForgotCaptcha() {
-    if (cfg.turnstile) return;
-    try {
-      var r = await api('/api/captcha');
-      forgotCaptcha.id = r.data.id;
-      $('captchaQForgot').textContent = r.data.question;
-      $('captchaAForgot').value = '';
-    } catch (e) { /* 忽略 */ }
+  function loadForgotCaptcha() {
+    return _loadForgotCaptcha.apply(this, arguments);
   }
-
-  $('forgotLink').addEventListener('click', function (e) { e.preventDefault(); showForgot(true); });
-  $('forgotBack').addEventListener('click', function (e) { e.preventDefault(); showForgot(false); });
-  $('fmCode').addEventListener('click', function () { switchForgot('code'); });
-  $('fmMail').addEventListener('click', function () { switchForgot('mail'); });
+  function _loadForgotCaptcha() {
+    _loadForgotCaptcha = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee11() {
+      var r, _t1;
+      return _regenerator().w(function (_context11) {
+        while (1) switch (_context11.p = _context11.n) {
+          case 0:
+            if (!cfg.turnstile) {
+              _context11.n = 1;
+              break;
+            }
+            return _context11.a(2);
+          case 1:
+            _context11.p = 1;
+            _context11.n = 2;
+            return api('/api/captcha');
+          case 2:
+            r = _context11.v;
+            forgotCaptcha.id = r.data.id;
+            $('captchaQForgot').textContent = r.data.question;
+            $('captchaAForgot').value = '';
+            _context11.n = 4;
+            break;
+          case 3:
+            _context11.p = 3;
+            _t1 = _context11.v;
+          case 4:
+            return _context11.a(2);
+        }
+      }, _callee11, null, [[1, 3]]);
+    }));
+    return _loadForgotCaptcha.apply(this, arguments);
+  }
+  $('forgotLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    showForgot(true);
+  });
+  $('forgotBack').addEventListener('click', function (e) {
+    e.preventDefault();
+    showForgot(false);
+  });
+  $('fmCode').addEventListener('click', function () {
+    switchForgot('code');
+  });
+  $('fmMail').addEventListener('click', function () {
+    switchForgot('mail');
+  });
   $('refreshForgot').addEventListener('click', loadForgotCaptcha);
 
   /* 方式一：恢复代码 */
-  $('rcSubmit').addEventListener('click', async function () {
-    var btn = this, msg = $('msgForgotCode');
-    hide(msg);
-    var code = $('rcInput').value.trim();
-    var p1 = $('rcNew').value, p2 = $('rcNew2').value;
-    if (!code) { show(msg, '请输入恢复代码', 'err'); return; }
-    if (p1.length < 6) { show(msg, '新密码至少 6 位', 'err'); return; }
-    if (p1 !== p2) { show(msg, '两次输入的新密码不一致', 'err'); return; }
-    btn.disabled = true;
-    try {
-      var r = await api('/api/recover/code', { method: 'POST', body: { code: code, password: p1 } });
-      if (r.data.ok) {
-        show(msg, '密码已重设！正在回到登录页…', 'ok');
-        setTimeout(function () {
-          showForgot(false);
-          $('loginAccount').value = r.data.username || $('loginAccount').value;
-          $('loginPassword').value = '';
-          $('loginPassword').focus();
+  $('rcSubmit').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+    var btn, msg, code, p1, p2, r, _t2;
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.p = _context4.n) {
+        case 0:
+          btn = this, msg = $('msgForgotCode');
+          hide(msg);
+          code = $('rcInput').value.trim();
+          p1 = $('rcNew').value, p2 = $('rcNew2').value;
+          if (code) {
+            _context4.n = 1;
+            break;
+          }
+          show(msg, '请输入恢复代码', 'err');
+          return _context4.a(2);
+        case 1:
+          if (!(p1.length < 6)) {
+            _context4.n = 2;
+            break;
+          }
+          show(msg, '新密码至少 6 位', 'err');
+          return _context4.a(2);
+        case 2:
+          if (!(p1 !== p2)) {
+            _context4.n = 3;
+            break;
+          }
+          show(msg, '两次输入的新密码不一致', 'err');
+          return _context4.a(2);
+        case 3:
+          btn.disabled = true;
+          _context4.p = 4;
+          _context4.n = 5;
+          return api('/api/recover/code', {
+            method: 'POST',
+            body: {
+              code: code,
+              password: p1
+            }
+          });
+        case 5:
+          r = _context4.v;
+          if (r.data.ok) {
+            show(msg, '密码已重设！正在回到登录页…', 'ok');
+            setTimeout(function () {
+              showForgot(false);
+              $('loginAccount').value = r.data.username || $('loginAccount').value;
+              $('loginPassword').value = '';
+              $('loginPassword').focus();
+              btn.disabled = false;
+              $('rcInput').value = '';
+              $('rcNew').value = '';
+              $('rcNew2').value = '';
+            }, 1200);
+          } else {
+            show(msg, r.data.message || '重设失败', 'err');
+            btn.disabled = false;
+          }
+          _context4.n = 7;
+          break;
+        case 6:
+          _context4.p = 6;
+          _t2 = _context4.v;
+          show(msg, '网络错误', 'err');
           btn.disabled = false;
-          $('rcInput').value = ''; $('rcNew').value = ''; $('rcNew2').value = '';
-        }, 1200);
-      } else {
-        show(msg, r.data.message || '重设失败', 'err');
-        btn.disabled = false;
+        case 7:
+          return _context4.a(2);
       }
-    } catch (e) { show(msg, '网络错误', 'err'); btn.disabled = false; }
-  });
+    }, _callee4, this, [[4, 6]]);
+  })));
 
   /* 方式二：邮箱验证码 */
-  $('fmSend').addEventListener('click', async function () {
-    var btn = this, msg = $('msgForgotMail');
-    hide(msg);
-    var acc = $('fmAccount').value.trim();
-    if (!acc) { show(msg, '请输入用户名或邮箱', 'err'); return; }
-    var payload = { account: acc };
-    if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';
-    else {
-      payload.captchaId = forgotCaptcha.id;
-      payload.captchaAnswer = $('captchaAForgot').value.trim();
-    }
-    btn.disabled = true;
-    try {
-      var r = await api('/api/recover/email/request', { method: 'POST', body: payload });
-      if (r.data.ok) {
-        show(msg, r.data.message || '验证码已发送', 'ok');
-        $('fmMailStep2').className = '';
-        var el = $('fmCodeInput');
-        if (el) el.focus();
-      } else {
-        show(msg, r.data.message || '发送失败', 'err');
-        if (!cfg.turnstile) loadForgotCaptcha();
-      }
-    } catch (e) { show(msg, '网络错误', 'err'); }
-    btn.disabled = false;
-  });
-
-  $('fmConfirm').addEventListener('click', async function () {
-    var btn = this, msg = $('msgForgotMail');
-    hide(msg);
-    var acc = $('fmAccount').value.trim();
-    var code = $('fmCodeInput').value.trim();
-    var p1 = $('fmNew').value, p2 = $('fmNew2').value;
-    if (!/^\d{6}$/.test(code)) { show(msg, '请输入 6 位验证码', 'err'); return; }
-    if (p1.length < 6) { show(msg, '新密码至少 6 位', 'err'); return; }
-    if (p1 !== p2) { show(msg, '两次输入的新密码不一致', 'err'); return; }
-    btn.disabled = true;
-    try {
-      var r = await api('/api/recover/email/confirm', { method: 'POST', body: { account: acc, code: code, password: p1 } });
-      if (r.data.ok) {
-        show(msg, '密码已重设！正在回到登录页…', 'ok');
-        setTimeout(function () {
-          showForgot(false);
-          $('loginAccount').value = r.data.username || acc;
-          $('loginPassword').value = '';
-          $('loginPassword').focus();
+  $('fmSend').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+    var btn, msg, acc, payload, r, el, _t3;
+    return _regenerator().w(function (_context5) {
+      while (1) switch (_context5.p = _context5.n) {
+        case 0:
+          btn = this, msg = $('msgForgotMail');
+          hide(msg);
+          acc = $('fmAccount').value.trim();
+          if (acc) {
+            _context5.n = 1;
+            break;
+          }
+          show(msg, '请输入用户名或邮箱', 'err');
+          return _context5.a(2);
+        case 1:
+          payload = {
+            account: acc
+          };
+          if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';else {
+            payload.captchaId = forgotCaptcha.id;
+            payload.captchaAnswer = $('captchaAForgot').value.trim();
+          }
+          btn.disabled = true;
+          _context5.p = 2;
+          _context5.n = 3;
+          return api('/api/recover/email/request', {
+            method: 'POST',
+            body: payload
+          });
+        case 3:
+          r = _context5.v;
+          if (r.data.ok) {
+            show(msg, r.data.message || '验证码已发送', 'ok');
+            $('fmMailStep2').className = '';
+            el = $('fmCodeInput');
+            if (el) el.focus();
+          } else {
+            show(msg, r.data.message || '发送失败', 'err');
+            if (!cfg.turnstile) loadForgotCaptcha();
+          }
+          _context5.n = 5;
+          break;
+        case 4:
+          _context5.p = 4;
+          _t3 = _context5.v;
+          show(msg, '网络错误', 'err');
+        case 5:
           btn.disabled = false;
-          $('fmMailStep2').className = 'hide';
-          $('fmCodeInput').value = ''; $('fmNew').value = ''; $('fmNew2').value = '';
-        }, 1200);
-      } else {
-        show(msg, r.data.message || '重设失败', 'err');
-        btn.disabled = false;
+        case 6:
+          return _context5.a(2);
       }
-    } catch (e) { show(msg, '网络错误', 'err'); btn.disabled = false; }
-  });
+    }, _callee5, this, [[2, 4]]);
+  })));
+  $('fmConfirm').addEventListener('click', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+    var btn, msg, acc, code, p1, p2, r, _t4;
+    return _regenerator().w(function (_context6) {
+      while (1) switch (_context6.p = _context6.n) {
+        case 0:
+          btn = this, msg = $('msgForgotMail');
+          hide(msg);
+          acc = $('fmAccount').value.trim();
+          code = $('fmCodeInput').value.trim();
+          p1 = $('fmNew').value, p2 = $('fmNew2').value;
+          if (/^\d{6}$/.test(code)) {
+            _context6.n = 1;
+            break;
+          }
+          show(msg, '请输入 6 位验证码', 'err');
+          return _context6.a(2);
+        case 1:
+          if (!(p1.length < 6)) {
+            _context6.n = 2;
+            break;
+          }
+          show(msg, '新密码至少 6 位', 'err');
+          return _context6.a(2);
+        case 2:
+          if (!(p1 !== p2)) {
+            _context6.n = 3;
+            break;
+          }
+          show(msg, '两次输入的新密码不一致', 'err');
+          return _context6.a(2);
+        case 3:
+          btn.disabled = true;
+          _context6.p = 4;
+          _context6.n = 5;
+          return api('/api/recover/email/confirm', {
+            method: 'POST',
+            body: {
+              account: acc,
+              code: code,
+              password: p1
+            }
+          });
+        case 5:
+          r = _context6.v;
+          if (r.data.ok) {
+            show(msg, '密码已重设！正在回到登录页…', 'ok');
+            setTimeout(function () {
+              showForgot(false);
+              $('loginAccount').value = r.data.username || acc;
+              $('loginPassword').value = '';
+              $('loginPassword').focus();
+              btn.disabled = false;
+              $('fmMailStep2').className = 'hide';
+              $('fmCodeInput').value = '';
+              $('fmNew').value = '';
+              $('fmNew2').value = '';
+            }, 1200);
+          } else {
+            show(msg, r.data.message || '重设失败', 'err');
+            btn.disabled = false;
+          }
+          _context6.n = 7;
+          break;
+        case 6:
+          _context6.p = 6;
+          _t4 = _context6.v;
+          show(msg, '网络错误', 'err');
+          btn.disabled = false;
+        case 7:
+          return _context6.a(2);
+      }
+    }, _callee6, this, [[4, 6]]);
+  })));
 
   /* ---------- 注册 ---------- */
-  $('formReg').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var btn = $('btnReg');
-    var msg = $('msgReg');
-    hide(msg);
-
-    var payload = {
-      email: $('regEmail').value.trim(),
-      code: $('regCode').value.trim(),
-      username: $('regUser').value.trim(),
-      password: $('regPass').value
+  $('formReg').addEventListener('submit', /*#__PURE__*/function () {
+    var _ref7 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7(e) {
+      var btn, msg, payload, r;
+      return _regenerator().w(function (_context7) {
+        while (1) switch (_context7.n) {
+          case 0:
+            e.preventDefault();
+            btn = $('btnReg');
+            msg = $('msgReg');
+            hide(msg);
+            payload = {
+              email: $('regEmail').value.trim(),
+              code: $('regCode').value.trim(),
+              username: $('regUser').value.trim(),
+              password: $('regPass').value
+            };
+            if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';else {
+              payload.captchaId = captcha.reg.id;
+              payload.captchaAnswer = $('captchaAReg').value;
+            }
+            btn.disabled = true;
+            btn.textContent = '注册中…';
+            _context7.n = 1;
+            return api('/api/register', {
+              method: 'POST',
+              body: payload
+            });
+          case 1:
+            r = _context7.v;
+            if (r.data.ok) {
+              show(msg, '注册成功，正在跳转…', 'ok');
+              setTimeout(function () {
+                goAfterAuth(r.data);
+              }, 700);
+            } else if (r.data.blocked) {
+              // 注册时检测到 VPN / 代理：账号已建但立即封停
+              if (window.zrfengProxyBlock) window.zrfengProxyBlock(r.data.message);
+              show(msg, '检测到VPN或代理，账户已被封停', 'err');
+              btn.disabled = false;
+              btn.textContent = '注 册';
+              if (!cfg.turnstile) loadCaptcha('reg');
+            } else {
+              show(msg, r.data.message || '注册失败', 'err');
+              btn.disabled = false;
+              btn.textContent = '注 册';
+              if (!cfg.turnstile) loadCaptcha('reg');
+            }
+          case 2:
+            return _context7.a(2);
+        }
+      }, _callee7);
+    }));
+    return function (_x4) {
+      return _ref7.apply(this, arguments);
     };
-    if (cfg.turnstile) payload.turnstileToken = window.turnstileAnswered || '';
-    else {
-      payload.captchaId = captcha.reg.id;
-      payload.captchaAnswer = $('captchaAReg').value;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '注册中…';
-    var r = await api('/api/register', { method: 'POST', body: payload });
-
-    if (r.data.ok) {
-      show(msg, '注册成功，正在跳转…', 'ok');
-      setTimeout(function () { goAfterAuth(r.data); }, 700);
-    } else if (r.data.blocked) {
-      // 注册时检测到 VPN / 代理：账号已建但立即封停
-      if (window.zrfengProxyBlock) window.zrfengProxyBlock(r.data.message);
-      show(msg, '检测到VPN或代理，账户已被封停', 'err');
-      btn.disabled = false;
-      btn.textContent = '注 册';
-      if (!cfg.turnstile) loadCaptcha('reg');
-    } else {
-      show(msg, r.data.message || '注册失败', 'err');
-      btn.disabled = false;
-      btn.textContent = '注 册';
-      if (!cfg.turnstile) loadCaptcha('reg');
-    }
-  });
+  }());
 
   /* ---------- 切换登录/注册 ---------- */
   function switchTo(which) {
@@ -881,56 +1251,95 @@
     $('formReg').className = isLogin ? 'hide' : '';
     $('title').textContent = isLogin ? '欢迎回来' : '创建账号';
     $('subtitle').textContent = isLogin ? '登录后即可下载资源' : '仅支持 .com .cn .net .top 邮箱';
-    hide($('msgLogin')); hide($('msgReg'));
+    hide($('msgLogin'));
+    hide($('msgReg'));
   }
-  $('tabLogin').addEventListener('click', function () { switchTo('login'); });
-  $('tabReg').addEventListener('click', function () { switchTo('reg'); });
+  $('tabLogin').addEventListener('click', function () {
+    switchTo('login');
+  });
+  $('tabReg').addEventListener('click', function () {
+    switchTo('reg');
+  });
 
   /* ---------- 换题 ---------- */
-  $('refreshLogin').addEventListener('click', function () { loadCaptcha('login'); });
-  $('refreshReg').addEventListener('click', function () { loadCaptcha('reg'); });
+  $('refreshLogin').addEventListener('click', function () {
+    loadCaptcha('login');
+  });
+  $('refreshReg').addEventListener('click', function () {
+    loadCaptcha('reg');
+  });
 
   /* ---------- 初始化 ---------- */
-  (async function init() {
-    try {
-      var r = await api('/api/config');
-      if (r.data && r.data.ok) {
-        cfg.turnstile = !!r.data.turnstile;
-        cfg.turnstileSiteKey = r.data.turnstileSiteKey || '';
-      }
-    } catch (e) { /* 用默认的算术题 */ }
+  (function () {
+    var _init = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
+      var r, s, me, _t5, _t6;
+      return _regenerator().w(function (_context8) {
+        while (1) switch (_context8.p = _context8.n) {
+          case 0:
+            _context8.p = 0;
+            _context8.n = 1;
+            return api('/api/config');
+          case 1:
+            r = _context8.v;
+            if (r.data && r.data.ok) {
+              cfg.turnstile = !!r.data.turnstile;
+              cfg.turnstileSiteKey = r.data.turnstileSiteKey || '';
+            }
+            _context8.n = 3;
+            break;
+          case 2:
+            _context8.p = 2;
+            _t5 = _context8.v;
+          case 3:
+            if (cfg.turnstile && cfg.turnstileSiteKey) {
+              /* 用 Cloudflare Turnstile */
+              s = document.createElement('script');
+              s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+              s.async = true;
+              s.defer = true;
+              s.onload = function () {
+                ['turnstileLogin', 'turnstileReg'].forEach(function (id) {
+                  var box = $(id);
+                  box.classList.remove('hide');
+                  window.turnstile.render(box, {
+                    sitekey: cfg.turnstileSiteKey,
+                    callback: function callback(token) {
+                      window.turnstileAnswered = token;
+                    }
+                  });
+                });
+              };
+              document.head.appendChild(s);
+            } else {
+              loadCaptcha('login');
+              loadCaptcha('reg');
+            }
 
-    if (cfg.turnstile && cfg.turnstileSiteKey) {
-      /* 用 Cloudflare Turnstile */
-      var s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      s.async = true; s.defer = true;
-      s.onload = function () {
-        ['turnstileLogin', 'turnstileReg'].forEach(function (id) {
-          var box = $(id);
-          box.classList.remove('hide');
-          window.turnstile.render(box, {
-            sitekey: cfg.turnstileSiteKey,
-            callback: function (token) { window.turnstileAnswered = token; }
-          });
-        });
-      };
-      document.head.appendChild(s);
-    } else {
-      loadCaptcha('login');
-      loadCaptcha('reg');
+            /* 已登录的话直接跳走 */
+            _context8.p = 4;
+            _context8.n = 5;
+            return api('/api/me');
+          case 5:
+            me = _context8.v;
+            if (me.data && me.data.loggedIn) {
+              goAfterAuth(me.data);
+            }
+            _context8.n = 7;
+            break;
+          case 6:
+            _context8.p = 6;
+            _t6 = _context8.v;
+          case 7:
+            return _context8.a(2);
+        }
+      }, _callee8, null, [[4, 6], [0, 2]]);
+    }));
+    function init() {
+      return _init.apply(this, arguments);
     }
-
-    /* 已登录的话直接跳走 */
-    try {
-      var me = await api('/api/me');
-      if (me.data && me.data.loggedIn) {
-        goAfterAuth(me.data);
-      }
-    } catch (e) { /* 忽略 */ }
-  })();
-})();
-</script>
+    return init;
+  })()();
+})();</script>
   <script src="/status.js" defer></script>
 </body>
 </html>

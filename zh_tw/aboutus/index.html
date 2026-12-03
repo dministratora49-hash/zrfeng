@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<!--[if lt IE 11]><script src="/legacy-polyfill.js"></script><![endif]-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 主題固定為「原生安卓」；舊的亮色 / 暗色已下線，舊值一律當成 android，避免閃色 */(function(){document.documentElement.setAttribute('data-theme','android');})();</script>
 <script>/* 老浏览器（IE 等）缺少 fetch / Promise，页面里的联网功能会一个个抛错。
    这里统一拦一道：给出一次提示，并把 fetch 换成永远 reject 的桩，
    让各页面自己的 .catch 正常走错误分支，而不是抛 ReferenceError 炸掉整段脚本。 */
 (function () {
+  // polyfill 已经补上 fetch/Promise → 功能可用，不拦也不提示
   if (typeof fetch === 'function' && typeof Promise === 'function') return;
+  if (typeof window.Promise !== 'undefined' && typeof window.fetch === 'function') return;
   if (!window.fetch) {
     window.fetch = function () {
       return { then: function () { return this; }, catch: function (fn) { try { fn(); } catch (e) {} return this; } };
