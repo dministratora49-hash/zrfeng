@@ -309,6 +309,64 @@
     };
   }
 
+  /* ------------------------------------------------------------- Symbol
+   * Babel 转译 async/await 时生成的 regenerator 运行时会用到 Symbol
+   * （Symbol.iterator / toStringTag）。IE 没有 Symbol，这里给个最小实现：
+   * 只要「存在且能用」，不追求真正的唯一性语义。
+   */
+  if (typeof window.Symbol === 'undefined') {
+    var symbolCounter = 0;
+    var SymbolShim = function (desc) {
+      return '__sym_' + (desc || '') + '_' + (++symbolCounter);
+    };
+    SymbolShim['for'] = function (k) { return '__sym_for_' + k; };
+    SymbolShim.keyFor = function (s) { return String(s).replace('__sym_for_', ''); };
+    SymbolShim.iterator = '__sym_iterator';
+    SymbolShim.toStringTag = '__sym_toStringTag';
+    window.Symbol = SymbolShim;
+  }
+
+  /* ------------------------------------------------- Object.setPrototypeOf
+   * 同样是 regenerator 运行时依赖。IE11 有 __proto__，IE9/10 用不了 ——
+   * 退化成「改不动就返回原对象」，regenerator 只在初始化时用一次，
+   * 失败也不影响后续的生成器逻辑。
+   */
+  if (typeof Object.setPrototypeOf !== 'function') {
+    Object.setPrototypeOf = function (obj, proto) {
+      try {
+        obj.__proto__ = proto; // eslint-disable-line no-proto
+      } catch (e) {
+        /* 改不了就算了 */
+      }
+      return obj;
+    };
+  }
+
+  if (typeof Object.getPrototypeOf !== 'function') {
+    Object.getPrototypeOf = function (obj) {
+      if (obj == null) throw new TypeError('Cannot convert undefined or null to object');
+      return obj.__proto__ || obj.constructor.prototype || Object.prototype; // eslint-disable-line no-proto
+    };
+  }
+
+  if (typeof Object.create !== 'function') {
+    Object.create = function (proto, props) {
+      var obj = {};
+      if (proto !== null) {
+        if (Object.setPrototypeOf) Object.setPrototypeOf(obj, proto);
+        else obj.__proto__ = proto; // eslint-disable-line no-proto
+      }
+      if (props) {
+        for (var k in props) {
+          if (Object.prototype.hasOwnProperty.call(props, k) && props[k]) {
+            obj[k] = props[k].value;
+          }
+        }
+      }
+      return obj;
+    };
+  }
+
   /* --------------------------------------------------------- 标记已补丁 */
   window.__dshLegacyPolyfilled = true;
 })();

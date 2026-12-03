@@ -185,6 +185,10 @@
     'font-family:Orbitron,"Microsoft YaHei",sans-serif;}' +
     '#' + BAN_ID + ' p{margin:0 0 18px;font-size:13px;line-height:1.9;color:#e8d0d0;}' +
     '#' + BAN_ID + ' .bn-meta{font-size:11px;color:#9c7c7c;margin:-8px 0 16px;}' +
+    /* 管理员写的封禁理由：比元信息显眼一点，但不用红色（避免和标题抢） */
+    '#' + BAN_ID + ' .bn-reason{font-size:13px;color:#ffd0d0;background:rgba(255,77,77,.08);' +
+    'border-left:3px solid rgba(255,77,77,.45);padding:8px 10px;border-radius:6px;margin:0 0 14px;' +
+    'white-space:pre-wrap;word-break:break-word;}' +
     '#' + BAN_ID + ' .bn-acts{display:flex;gap:10px;}' +
     '#' + BAN_ID + ' .bn-acts a,#' + BAN_ID + ' .bn-acts button{flex:1;padding:10px 0;' +
     'border-radius:9px;font-size:13px;cursor:pointer;text-decoration:none;text-align:center;' +
@@ -762,6 +766,13 @@
     if (acc && acc.banReason === 'proxy') { showProxyBlock(PROXY_MSG); return; }
     if (document.getElementById(BAN_ID)) return;
     // 用**本地时间**显示封禁时段（服务端只给时间戳），支持「期限封禁」与「永久封禁」
+    // 管理员填写的封禁理由：显示给被封的人看。
+    // 必须转义 —— 理由来自管理员输入，虽然可信度较高，但也不能当 HTML 插进去。
+    var reasonHtml = '';
+    if (acc && acc.banReason && acc.banReason !== 'proxy') {
+      reasonHtml = '<p class="bn-reason">封禁理由：' + escHtml(acc.banReason) + '</p>';
+    }
+
     var meta = '';
     if (acc && (acc.banFrom || acc.banUntil)) {
       // 完整的起止时间：开始 →（结束 或 永久）
@@ -783,6 +794,7 @@
       '<div class="bn-card">' +
       '<h2>账户异常</h2>' +
       '<p>该账户已被管理员封禁，请联系管理员。</p>' +
+      reasonHtml +
       meta +
       '<div class="bn-acts">' +
       '<a href="' + siteUrl('/contact/') + '">联系我们</a>' +
