@@ -1061,7 +1061,10 @@
         // 注册来源地区（IP 识别）+ 账户自选地区（若有）
         if (u.regCountry) meta += ' · 地区：' + esc(u.regCountry);
         if (u.prefRegion) meta += ' · 偏好：' + esc(u.prefRegion);
-        if (u.banReason) meta += ' · 封禁理由：' + esc(u.banReason);
+        // proxy 是系统自动封 VPN 的内部标记，直接显示英文单词会让管理员困惑
+        if (u.banReason) {
+          meta += ' · 封禁理由：' + (u.banReason === 'proxy' ? '系统自动封禁（检测到 VPN / 代理）' : esc(u.banReason));
+        }
         if (u.banned) {
           // 完整的封禁起止时间：开始 →（结束 或 永久）
           meta += ' · 封禁时段：' + (u.banFrom ? fmtTime(u.banFrom) : '—') +
@@ -1485,7 +1488,8 @@
       '<div class="m-field"><label>结束时间（留空 = 永久）</label>' +
       '<input type="datetime-local" id="banUntil" value="' + untilVal + '"></div>' +
       '<div class="m-field"><label>封禁理由（会显示给被封的人，可留空）</label>' +
-      '<textarea id="banReason" rows="2" maxlength="200" placeholder="例如：发布垃圾信息 / 多次违规"></textarea></div>' +
+      '<textarea id="banReason" rows="2" maxlength="200" placeholder="例如：发布垃圾信息 / 多次违规">' +
+      esc(u.banReason && u.banReason !== 'proxy' ? u.banReason : '') + '</textarea></div>' +
       '<div class="m-quick">' +
       '<button data-banq="1440">1 天</button>' +
       '<button data-banq="10080">7 天</button>' +

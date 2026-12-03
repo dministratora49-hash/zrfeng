@@ -1980,7 +1980,20 @@ async function handleDeleteConfirm(env, request) {
   // 3) 清掉所有会话与确认码
   const sessions = await deleteUserSessions(env, user.username);
   await env.USERS.delete('delcode:' + user.username);
-  // 4) 给管理员留一条通知
+  // 4) 释放该 IP 的注册计数 —— 否则这个网络的用户即使把号删了，
+  //    只要管理员开着「同 IP 限制」就永远无法再注册。
+  if (user.regIp) {
+    try {
+      const k = REG_IP_PREFIX + user.regIp;
+      const n = Number(await env.USERS.get(k)) || 0;
+      if (n <= 1) await env.USERS.delete(k);
+      else await env.USERS.put(k, String(n - 1));
+    } catch {
+      /* 计数没减掉不影响注销本身 */
+    }
+  }
+
+  // 5) 给管理员留一条通知
   await recordDeletion(env, user);
 
   return json(
@@ -4075,9 +4088,17 @@ async function handleAdminBan(env, request) {
 
     // 封禁理由：管理员可自定义（会显示给被封的人看）。
     // 留空就不写，保持原有默认文案。
+    // 封禁理由：管理员可自定义（会显示给被封的人看）。
+    // 留空时**不要**把原有理由抹掉 —— 尤其是 banReason === 'proxy'
+    // 这种系统标记：抹掉后 VPN 被封的用户会从「检测到VPN」退化成
+    // 普通「账户异常」提示，管理员只是想延长封禁时间却改变了提示语义。
+    // 传 clearReason:true 表示「明确要清掉理由」；
+    // 只是留空则保持原样（见上）。
+    if (body.clearReason === true) {
+      if (user.banReason && user.banReason !== 'proxy') delete user.banReason;
+    }
     const reason = String(body.reason || '').trim().slice(0, 200);
     if (reason) user.banReason = reason;
-    else delete user.banReason;
 
     const st = banState(user, now);
     if (st.pending) {
