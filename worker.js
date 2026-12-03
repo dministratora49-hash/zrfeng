@@ -127,6 +127,13 @@ const LOGIN_IP_PREFIX = 'loginip:';
 /** 会话反向索引：usess:<用户名>:<token>，用于快速踢掉某账户的全部会话 */
 const SESSION_INDEX_PREFIX = 'usess:';
 
+/* ---------------- 注册来源追踪 ----------------
+ * 记录注册时的 IP / 国家，供管理员在控制台查看，也用来实现
+ * 「同一 IP 下是否允许继续注册」的开关。
+ */
+const REG_IP_PREFIX = 'regip:';          // regip:<ip> → 该 IP 下注册过的账号数
+const SIGNUP_BLOCK_KEY = 'signup:blockip';  // 是否禁止同 IP 重复注册
+
 /** PBKDF2 迭代次数。Workers 免费版 CPU 有限，不宜过高 */
 const PBKDF2_ITERATIONS = 15000;
 
@@ -336,6 +343,32 @@ const NOTIF_MAX_KEEP = 100;
 /** 工单里的回复 / 通知，正文长度限制 */
 const REPLY_MAX = 1000;
 const REPLY_MIN = 1;
+
+/* ---------------- 同 IP 注册策略 ---------------- */
+
+/** 读取当前策略：blockSameIp = 关闭同 IP 重复注册 */
+async function handleAdminSignupPolicyGet(env, request) {
+  const guard = await requireAdmin(env, request);
+  if (guard.error) return guard.error;
+  let blockSameIp = false;
+  try { blockSameIp = (await env.USERS.get(SIGNUP_BLOCK_KEY)) === '1'; } catch { /* 读不到按关 */ }
+  return json({ ok: true, blockSameIp });
+}
+
+/** 设置策略 */
+async function handleAdminSignupPolicySet(env, request) {
+  const guard = await requireAdmin(env, request);
+  if (guard.error) return guard.error;
+  const body = await readJson(request);
+  const on = body.blockSameIp !== false;
+  try {
+    if (on) await env.USERS.put(SIGNUP_BLOCK_KEY, '1');
+    else await env.USERS.delete(SIGNUP_BLOCK_KEY);
+  } catch {
+    return json({ ok: false, message: '保存失败，请稍后再试' }, 500);
+  }
+  return json({ ok: true, blockSameIp: on, message: on ? '已禁止同一网络重复注册' : '已允许同一网络重复注册' });
+}
 
 /* ========================== 账户警告 ========================== */
 
@@ -1426,6 +1459,25 @@ async function handleSendCode(env, request, ip) {
 async function handleRegister(env, request, ip) {
   const body = await readJson(request);
 
+  // 同 IP 注册限制：放在最前面 —— 超限就不该让用户白做一遍验证码再被拒。
+  // 管理员在控制台开关这个策略。
+  if (ip) {
+    try {
+      const blockOn = await env.USERS.get(SIGNUP_BLOCK_KEY);
+      if (blockOn === '1') {
+        const used = Number(await env.USERS.get(REG_IP_PREFIX + ip)) || 0;
+        if (used > 0) {
+          return json({
+            ok: false,
+            message: '该网络下已注册过账户，管理员已关闭同一网络多次注册',
+          }, 403);
+        }
+      }
+    } catch {
+      /* KV 读不到就不拦：不能因为存储抖动把正常注册堵死 */
+    }
+  }
+
   const human = await checkHuman(env, body, ip);
   if (!human.ok) return json({ ok: false, message: human.message }, 400);
 
@@ -1479,6 +1531,10 @@ async function handleRegister(env, request, ip) {
   // 建号
   const salt = randomHex(16);
   const hash = await hashPassword(password, salt);
+  // 注册来源：国家代码 + IP。管理员在控制台能看到「这个号从哪来」，
+  // 排查批量注册 / 异常地区时有用。
+  const cf = request.cf || {};
+  const regCountry = String(cf.country || '').toUpperCase() || null;
   const user = {
     username,
     email,
@@ -1487,10 +1543,23 @@ async function handleRegister(env, request, ip) {
     isAdmin: false,
     verified: true,
     createdAt: Date.now(),
+    regCountry,
+    regIp: ip || null,
   };
   user.recoveryCode = await makeRecoveryCode(user, password);
   await putUser(env, user);
   await env.USERS.delete('code:' + email);
+
+  // 累加该 IP 的注册计数（永不过期）：用来判断「这个网络下已经有号了」
+  if (ip) {
+    try {
+      const k = REG_IP_PREFIX + ip;
+      const n = Number(await env.USERS.get(k)) || 0;
+      await env.USERS.put(k, String(n + 1));
+    } catch {
+      /* 计数失败不影响注册 */
+    }
+  }
 
   // 注册时检测到 VPN / 代理：账号照样建出来，但立刻永久封停，不给会话
   const proxy = await detectProxy(request, env);
@@ -3573,6 +3642,12 @@ async function handleAdminUsers(env, request) {
       banPermanent: !!u.banned && !u.banUntil,
       banRemainingMs: banState(u, Date.now()).remainingMs || null,
       bannedAt: u.bannedAt || null,
+      banReason: u.banReason || null,
+      // 注册来源：国家代码（管理员用来判断这个号从哪来）
+      regCountry: u.regCountry || null,
+      regIp: u.regIp || null,
+      // 账户在控制台选的地区偏好（和注册国家是两回事）
+      prefRegion: u.prefRegion || null,
       // 警告次数与最后一次警告时间（控制台每行显示）
       warnCount: ws.count,
       lastWarnAt: ws.lastAt || null,
@@ -3997,6 +4072,12 @@ async function handleAdminBan(env, request) {
     user.bannedBy = guard.session.username;
     if (from) user.banFrom = from; else delete user.banFrom;
     if (until) user.banUntil = until; else delete user.banUntil;
+
+    // 封禁理由：管理员可自定义（会显示给被封的人看）。
+    // 留空就不写，保持原有默认文案。
+    const reason = String(body.reason || '').trim().slice(0, 200);
+    if (reason) user.banReason = reason;
+    else delete user.banReason;
 
     const st = banState(user, now);
     if (st.pending) {
@@ -6692,6 +6773,13 @@ async function handleRequest(request, env) {
         }
         if (path === '/api/admin/ban' && method === 'POST') {
           return await handleAdminBan(env, request);
+        }
+        // 同 IP 注册开关：读 / 写
+        if (path === '/api/admin/signup-policy' && method === 'GET') {
+          return await handleAdminSignupPolicyGet(env, request);
+        }
+        if (path === '/api/admin/signup-policy' && method === 'POST') {
+          return await handleAdminSignupPolicySet(env, request);
         }
         if (path === '/api/admin/role' && method === 'POST') {
           return await handleAdminRole(env, request);

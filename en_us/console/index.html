@@ -1047,13 +1047,23 @@
       '<div class="stat"><b style="color:#ff4444">' + (s.banned || 0) + '</b><span>Banned</span></div>' +
       '</div>' +
       renderTicketCard(tk) +
-      '<div class="card"><h2>Account management</h2>';
+            '<div class="card"><h2>Signup policy</h2>' +
+      '<div class="meta" style="margin-bottom:10px">When on, a network that already registered an account cannot register another. Use it to stop bulk throwaway accounts.</div>' +
+      '<div class="row"><div class="info"><div class="name" id="spState">…</div>' +
+      '<div class="meta"></div></div>' +
+      '<button id="spToggle" type="button">…</button></div>' +
+      '<div class="msg" id="spMsg"></div></div>' +
+'<div class="card"><h2>Account management</h2>';
 
     if (!data.users.length) {
       html += '<div class="center">No accounts</div>';
     } else {
       data.users.forEach(function (u) {
         var meta = (u.email || '(No email)') + ' · Registered ' + fmtDate(u.createdAt);
+        // 注册来源地区（IP 识别）+ 账户自选地区（若有）
+        if (u.regCountry) meta += ' · Region：' + esc(u.regCountry);
+        if (u.prefRegion) meta += ' · 偏好：' + esc(u.prefRegion);
+        if (u.banReason) meta += ' · Ban reason：' + esc(u.banReason);
         if (u.banned) {
           // 完整的封禁起止时间：开始 →（结束 或 永久）
           meta += ' · Ban period: ' + (u.banFrom ? fmtTime(u.banFrom) : '—') +
@@ -1073,7 +1083,50 @@
     app.innerHTML = html;
 
     app.querySelectorAll('button[data-act]').forEach(function (b) { b.onclick = function () { act(b); }; });
+    wireSignupPolicy();
     wireTickets();
+  }
+
+  /* Same-IP signup policy: read current state and toggle it */
+  function wireSignupPolicy() {
+    var st = document.getElementById('spState');
+    var btn = document.getElementById('spToggle');
+    var msg = document.getElementById('spMsg');
+    if (!btn) return;
+
+    function paint(on) {
+      if (st) st.textContent = on ? 'On: one account per network' : 'Off: multiple accounts per network allowed';
+      btn.textContent = on ? 'Turn off' : 'Turn on';
+      btn.dataset.on = on ? '1' : '0';
+    }
+
+    fetch('/api/admin/signup-policy', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { paint(!!(j && j.blockSameIp)); })
+      .catch(function () { if (st) st.textContent = '(load failed)'; });
+
+    btn.onclick = function () {
+      var want = btn.dataset.on !== '1';
+      btn.disabled = true;
+      fetch('/api/admin/signup-policy', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ blockSameIp: want })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          btn.disabled = false;
+          if (j && j.ok) {
+            paint(!!j.blockSameIp);
+            if (msg) { msg.className = 'msg ok'; msg.textContent = 'Saved'; }
+          } else if (msg) {
+            msg.className = 'msg err'; msg.textContent = (j && j.message) || 'Could not save';
+          }
+        })
+        .catch(function () {
+          btn.disabled = false;
+          if (msg) { msg.className = 'msg err'; msg.textContent = 'Network error'; }
+        });
+    };
   }
 
   function note(text, ok) {
@@ -1433,6 +1486,8 @@
       '<input type="datetime-local" id="banFrom" value="' + toLocalMinute(Date.now()) + '"></div>' +
       '<div class="m-field"><label>End time (empty = permanent)</label>' +
       '<input type="datetime-local" id="banUntil" value="' + untilVal + '"></div>' +
+      '<div class="m-field"><label>Ban reason (shown to the banned user, optional)</label>' +
+      '<textarea id="banReason" rows="2" maxlength="200" placeholder="e.g. spam / repeated violations"></textarea></div>' +
       '<div class="m-quick">' +
       '<button data-banq="1440">1 day</button>' +
       '<button data-banq="10080">7 days</button>' +
@@ -1467,7 +1522,7 @@
     setErr('');
     fetch('/api/admin/ban', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 }),
+      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '' }),
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {

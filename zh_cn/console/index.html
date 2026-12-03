@@ -1045,13 +1045,23 @@
       '<div class="stat"><b style="color:#ff4444">' + (s.banned || 0) + '</b><span>已封禁</span></div>' +
       '</div>' +
       renderTicketCard(tk) +
-      '<div class="card"><h2>账户管理</h2>';
+            '<div class="card"><h2>注册策略</h2>' +
+      '<div class="meta" style="margin-bottom:10px">开启后，同一 IP 下已经注册过账户的，将无法再注册新账户。用于阻止批量开小号。</div>' +
+      '<div class="row"><div class="info"><div class="name" id="spState">…</div>' +
+      '<div class="meta">已开启：同一网络只能注册一个账户 / 已关闭：同一网络可注册多个账户</div></div>' +
+      '<button id="spToggle" type="button">…</button></div>' +
+      '<div class="msg" id="spMsg"></div></div>' +
+'<div class="card"><h2>账户管理</h2>';
 
     if (!data.users.length) {
       html += '<div class="center">暂无账户</div>';
     } else {
       data.users.forEach(function (u) {
         var meta = (u.email || '（无邮箱）') + ' · 注册于 ' + fmtDate(u.createdAt);
+        // 注册来源地区（IP 识别）+ 账户自选地区（若有）
+        if (u.regCountry) meta += ' · 地区：' + esc(u.regCountry);
+        if (u.prefRegion) meta += ' · 偏好：' + esc(u.prefRegion);
+        if (u.banReason) meta += ' · 封禁理由：' + esc(u.banReason);
         if (u.banned) {
           // 完整的封禁起止时间：开始 →（结束 或 永久）
           meta += ' · 封禁时段：' + (u.banFrom ? fmtTime(u.banFrom) : '—') +
@@ -1071,7 +1081,50 @@
     app.innerHTML = html;
 
     app.querySelectorAll('button[data-act]').forEach(function (b) { b.onclick = function () { act(b); }; });
+    wireSignupPolicy();
     wireTickets();
+  }
+
+  /* 同 IP 注册策略：读取当前状态 + 切换 */
+  function wireSignupPolicy() {
+    var st = document.getElementById('spState');
+    var btn = document.getElementById('spToggle');
+    var msg = document.getElementById('spMsg');
+    if (!btn) return;
+
+    function paint(on) {
+      if (st) st.textContent = on ? '已开启：同一网络只能注册一个账户' : '已关闭：同一网络可注册多个账户';
+      btn.textContent = on ? '关闭限制' : '开启限制';
+      btn.dataset.on = on ? '1' : '0';
+    }
+
+    fetch('/api/admin/signup-policy', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { paint(!!(j && j.blockSameIp)); })
+      .catch(function () { if (st) st.textContent = '(读取失败)'; });
+
+    btn.onclick = function () {
+      var want = btn.dataset.on !== '1';
+      btn.disabled = true;
+      fetch('/api/admin/signup-policy', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ blockSameIp: want })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          btn.disabled = false;
+          if (j && j.ok) {
+            paint(!!j.blockSameIp);
+            if (msg) { msg.className = 'msg ok'; msg.textContent = '已保存'; }
+          } else if (msg) {
+            msg.className = 'msg err'; msg.textContent = (j && j.message) || '保存失败';
+          }
+        })
+        .catch(function () {
+          btn.disabled = false;
+          if (msg) { msg.className = 'msg err'; msg.textContent = '网络错误'; }
+        });
+    };
   }
 
   function note(text, ok) {
@@ -1431,6 +1484,8 @@
       '<input type="datetime-local" id="banFrom" value="' + toLocalMinute(Date.now()) + '"></div>' +
       '<div class="m-field"><label>结束时间（留空 = 永久）</label>' +
       '<input type="datetime-local" id="banUntil" value="' + untilVal + '"></div>' +
+      '<div class="m-field"><label>封禁理由（会显示给被封的人，可留空）</label>' +
+      '<textarea id="banReason" rows="2" maxlength="200" placeholder="例如：发布垃圾信息 / 多次违规"></textarea></div>' +
       '<div class="m-quick">' +
       '<button data-banq="1440">1 天</button>' +
       '<button data-banq="10080">7 天</button>' +
@@ -1465,7 +1520,7 @@
     setErr('');
     fetch('/api/admin/ban', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 }),
+      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '' }),
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {
