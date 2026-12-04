@@ -3416,15 +3416,17 @@ async function handleAdminNoticesTranslate(env, request) {
     const needEn = (!n.title_en || !n.body_en) && !!env.AI;
     const titleEn = n.title_en || (needEn ? (await translateToEnglish(env, n.title)) || '' : '');
     const bodyEn = n.body_en || (needEn ? (await translateToEnglish(env, n.body)) || '' : '');
-    // 英文本来就齐（或压根没 AI）→ 不算失败，只补繁体
-    if (needEn && !titleEn && !bodyEn) {
+    // 需要英文但没翻出来：**不要直接 continue** ——
+    // 繁体副本是纯字符映射，跟 AI 毫无关系，AI 挂了也该照常补上。
+    // 早先这里 continue 掉，导致「英文失败 = 繁体也没补」，白跑一趟。
+    const enFailed = needEn && !titleEn && !bodyEn;
+    if (enFailed) {
       failed++;
       // 只留一条样本就够定位问题了
       if (!errors.length) {
         const detail = await translateRaw(env, n.title || n.body || '');
         errors.push(...detail.errors.slice(0, 3));
       }
-      continue;
     }
     const rec = {
       at: n.at,
@@ -3444,7 +3446,11 @@ async function handleAdminNoticesTranslate(env, request) {
     if (bHant && bHant !== rec.body) rec.body_hant = bHant;
     if (n.setBy) rec.setBy = n.setBy;
     await env.USERS.put(NOTICE_PREFIX + n.id, JSON.stringify(rec));
-    done++;
+    // done 只统计「真的补上了东西」的：
+    // 英文失败但繁体补上了，也算有进展；两边都没动就不算。
+    const gotEn = !!(rec.title_en || rec.body_en) && (!needEn || !!titleEn || !!bodyEn);
+    const gotHant = !!rec.title_hant || !!rec.body_hant;
+    if (!enFailed || gotHant) done++;
   }
 
   const remaining = Math.max(0, todo.length - done - failed);

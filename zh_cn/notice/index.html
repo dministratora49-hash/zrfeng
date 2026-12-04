@@ -749,7 +749,20 @@
       var m = el('adMsg');
       btn.disabled = true;
       if (m) { m.textContent = '正在翻译…'; m.className = 'msg-line'; }
+      // 补翻是「每次处理几条 → 前端循环调用直到 remaining 为 0」。
+      // 但如果某条公告永远翻不出来（AI 持续失败 / 内容无意义），
+      // remaining 就永远 > 0，原来的写法会无限递归请求。
+      // 这里加两道闸：最多 20 轮；连续两轮没有进展就停。
+      var rounds = 0;
+      var lastRemaining = Infinity;
+      var MAX_ROUNDS = 20;
       (function step() {
+        rounds++;
+        if (rounds > MAX_ROUNDS) {
+          if (m) { m.textContent = '（已尝试 ' + rounds + ' 轮，停止）'; m.className = 'msg-line err'; }
+          btn.disabled = false;
+          return;
+        }
         fetch('/api/admin/notices/translate', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -762,8 +775,18 @@
               btn.disabled = false;
               return;
             }
-            if (m) { m.textContent = j.message; m.className = 'msg-line ok'; }
-            if (j.remaining > 0) { step(); return; }
+            if (m) { m.textContent = j.message; m.className = 'msg-line ' + (j.failed ? 'err' : 'ok'); }
+            if (j.remaining > 0) {
+              // 这一轮一条都没成功、剩余数也没减少 → 再点也是白跑，停
+              if (!j.done && j.remaining >= lastRemaining) {
+                if (m) { m.textContent = '本轮没有进展，已停止'; m.className = 'msg-line err'; }
+                btn.disabled = false;
+                return;
+              }
+              lastRemaining = j.remaining;
+              step();
+              return;
+            }
             loadNotices(0);
             btn.disabled = false;
           })
