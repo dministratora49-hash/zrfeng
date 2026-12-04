@@ -2973,7 +2973,10 @@ function pickAiText(r) {
     if (typeof c.text === 'string' && c.text.trim()) return c.text;
   }
 
-  // m2m100 风格
+  // m2m100 风格：translations 可能是数组，也可能直接是字符串
+  if (typeof r.translations === 'string' && r.translations.trim()) {
+    return r.translations;
+  }
   if (Array.isArray(r.translations) && r.translations.length) {
     const t = r.translations[0];
     if (typeof t === 'string' && t.trim()) return t;
@@ -3705,6 +3708,8 @@ async function handleAdminUsers(env, request) {
       banRemainingMs: banState(u, Date.now()).remainingMs || null,
       bannedAt: u.bannedAt || null,
       banReason: u.banReason || null,
+      // 管理员内部备注（用户看不到），与 banReason 分开
+      banNote: u.banNote || null,
       // 注册来源：国家代码（管理员用来判断这个号从哪来）
       regCountry: u.regCountry || null,
       regIp: u.regIp || null,
@@ -4101,6 +4106,7 @@ async function handleAdminBan(env, request) {
     delete user.bannedAt;
     delete user.bannedBy;
     delete user.banReason;
+    delete user.banNote;
     delete user.banAsn;
     delete user.banOrg;
     delete user.banIp;
@@ -4163,19 +4169,24 @@ async function handleAdminBan(env, request) {
     if (from) user.banFrom = from; else delete user.banFrom;
     if (until) user.banUntil = until; else delete user.banUntil;
 
-    // 封禁理由：管理员可自定义（会显示给被封的人看）。
-    // 留空就不写，保持原有默认文案。
-    // 封禁理由：管理员可自定义（会显示给被封的人看）。
-    // 留空时**不要**把原有理由抹掉 —— 尤其是 banReason === 'proxy'
-    // 这种系统标记：抹掉后 VPN 被封的用户会从「检测到VPN」退化成
-    // 普通「账户异常」提示，管理员只是想延长封禁时间却改变了提示语义。
-    // 传 clearReason:true 表示「明确要清掉理由」；
-    // 只是留空则保持原样（见上）。
+    // ---- 两套文本，用途不同，别混 ----
+    //   banReason：显示给**被封的用户**看（弹窗里那句「封禁理由：xxx」）
+    //   banNote  ：只给**管理员**看的内部备注（用户完全看不到）
+    //
+    // banReason 留空时不要抹掉原值 —— 尤其是 'proxy' 这种系统标记：
+    // 管理员只是想延长封禁时间、理由留空，抹掉后 VPN 被封的用户
+    // 会从「检测到VPN」退化成普通「账户异常」提示。
+    // 要清空得显式传 clearReason: true。
     if (body.clearReason === true) {
       if (user.banReason && user.banReason !== 'proxy') delete user.banReason;
     }
     const reason = String(body.reason || '').trim().slice(0, 200);
     if (reason) user.banReason = reason;
+
+    // 内部备注同理：留空保持原样，避免「延长封禁就把备注清空」
+    if (body.clearNote === true) delete user.banNote;
+    const note = String(body.note || '').trim().slice(0, 500);
+    if (note) user.banNote = note;
 
     const st = banState(user, now);
     if (st.pending) {

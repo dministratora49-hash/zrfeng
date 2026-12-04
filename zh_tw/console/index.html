@@ -1068,6 +1068,10 @@
         if (u.banReason) {
           meta += ' · 封禁理由：' + (u.banReason === 'proxy' ? '系統自動封禁（偵測到 VPN / 代理）' : esc(u.banReason));
         }
+        // 管理員內部備註：單獨一行顯示，方便一眼看到「為什麼被封」
+        if (u.banNote) {
+          meta += ' · 備註：' + esc(u.banNote);
+        }
         if (u.banned) {
           // 完整的封禁起止時間：開始 →（結束 或 永久）
           meta += ' · 封禁時段：' + (u.banFrom ? fmtTime(u.banFrom) : '—') +
@@ -1491,6 +1495,9 @@
       '<div class="m-field"><label>封禁理由（會顯示給被封的人，可留空）</label>' +
       '<textarea id="banReason" rows="2" maxlength="200" placeholder="例如：發佈垃圾訊息 / 多次違規">' +
       esc(u.banReason && u.banReason !== 'proxy' ? u.banReason : '') + '</textarea></div>' +
+      '<div class="m-field"><label>內部備註（只有管理員能看到，用戶看不到）</label>' +
+      '<textarea id="banNote" rows="2" maxlength="500" placeholder="例如：疑似批量註冊，已通知本人 / 第二次違規">' +
+      esc(u.banNote || '') + '</textarea></div>' +
       '<div class="m-quick">' +
       '<button data-banq="1440">1 天</button>' +
       '<button data-banq="10080">7 天</button>' +
@@ -1525,7 +1532,7 @@
     setErr('');
     fetch('/api/admin/ban', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '' }),
+      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '', note: (document.getElementById('banNote') || {}).value || '' }),
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {

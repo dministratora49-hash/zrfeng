@@ -1065,6 +1065,10 @@
         if (u.banReason) {
           meta += ' · 封禁理由：' + (u.banReason === 'proxy' ? '系统自动封禁（检测到 VPN / 代理）' : esc(u.banReason));
         }
+        // 管理员内部备注：单独一行显示，方便一眼看到「为什么被封」
+        if (u.banNote) {
+          meta += ' · 备注：' + esc(u.banNote);
+        }
         if (u.banned) {
           // 完整的封禁起止时间：开始 →（结束 或 永久）
           meta += ' · 封禁时段：' + (u.banFrom ? fmtTime(u.banFrom) : '—') +
@@ -1490,6 +1494,9 @@
       '<div class="m-field"><label>封禁理由（会显示给被封的人，可留空）</label>' +
       '<textarea id="banReason" rows="2" maxlength="200" placeholder="例如：发布垃圾信息 / 多次违规">' +
       esc(u.banReason && u.banReason !== 'proxy' ? u.banReason : '') + '</textarea></div>' +
+      '<div class="m-field"><label>内部备注（只有管理员能看到，用户看不到）</label>' +
+      '<textarea id="banNote" rows="2" maxlength="500" placeholder="例如：疑似批量注册，已通知本人 / 第二次违规">' +
+      esc(u.banNote || '') + '</textarea></div>' +
       '<div class="m-quick">' +
       '<button data-banq="1440">1 天</button>' +
       '<button data-banq="10080">7 天</button>' +
@@ -1524,7 +1531,7 @@
     setErr('');
     fetch('/api/admin/ban', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '' }),
+      body: JSON.stringify({ username: banTarget.username, banned: true, from: from, until: until || 0 , reason: (document.getElementById('banReason') || {}).value || '', note: (document.getElementById('banNote') || {}).value || '' }),
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {
