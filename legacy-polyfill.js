@@ -367,6 +367,41 @@
     };
   }
 
+  /* ---------------------------------------------------- Number.isFinite
+   * 公告分页用它判断总数是否合法。IE 没有 → 抛 TypeError →
+   * 整个分页渲染失败（公告列表出不来）。
+   */
+  if (typeof Number.isFinite !== 'function') {
+    Number.isFinite = function (v) {
+      return typeof v === 'number' && isFinite(v);
+    };
+  }
+
+  if (typeof Number.isInteger !== 'function') {
+    Number.isInteger = function (v) {
+      return typeof v === 'number' && isFinite(v) && Math.floor(v) === v;
+    };
+  }
+
+  if (typeof Number.isNaN !== 'function') {
+    Number.isNaN = function (v) {
+      return typeof v === 'number' && isNaN(v);
+    };
+  }
+
+  /* ------------------------------------------------- requestAnimationFrame
+   * 北京时间页的画布用它驱动重绘。IE9 没有 → ReferenceError → 整段脚本不执行。
+   * 降级到 setTimeout(16ms) 即可，视觉效果差别可以忽略。
+   */
+  if (typeof window.requestAnimationFrame !== 'function') {
+    window.requestAnimationFrame = function (cb) {
+      return setTimeout(function () { cb(Date.now()); }, 16);
+    };
+  }
+  if (typeof window.cancelAnimationFrame !== 'function') {
+    window.cancelAnimationFrame = function (id) { clearTimeout(id); };
+  }
+
   /* --------------------------------------------------------- 标记已补丁 */
   window.__dshLegacyPolyfilled = true;
 })();

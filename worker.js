@@ -2937,6 +2937,55 @@ async function pushNotification(env, owner, rec) {
 }
 
 /**
+ * 从 Workers AI 的响应里挑出文本。
+ *
+ * 不同模型返回结构不一样，而且会随版本变：
+ *   · { response: "..." }          经典 instruct
+ *   · { result: { response } }     llama 某些版本
+ *   · { choices: [{message:{content}}] }  OpenAI 兼容格式
+ *   · 直接是字符串
+ *
+ * ⚠️ 这个函数之前**根本没定义**就被引用了（pickAiText(r)），
+ * 导致调用第一个模型时抛 ReferenceError → 被 try 捕获 → 回退到
+ * 已经下线的 m2m100 → 全部翻译失败。公告一直没有英文版就是这个原因。
+ */
+function pickAiText(r) {
+  if (r == null) return '';
+  if (typeof r === 'string') return r;
+
+  // 直接带 response / text / output 的
+  for (const k of ['response', 'text', 'output', 'translation']) {
+    if (typeof r[k] === 'string' && r[k].trim()) return r[k];
+  }
+
+  // { result: ... } 递归一层
+  if (r.result) {
+    const inner = pickAiText(r.result);
+    if (inner) return inner;
+  }
+
+  // OpenAI 兼容：choices[0].message.content / choices[0].text
+  if (Array.isArray(r.choices) && r.choices.length) {
+    const c = r.choices[0] || {};
+    if (c.message && typeof c.message.content === 'string' && c.message.content.trim()) {
+      return c.message.content;
+    }
+    if (typeof c.text === 'string' && c.text.trim()) return c.text;
+  }
+
+  // m2m100 风格
+  if (Array.isArray(r.translations) && r.translations.length) {
+    const t = r.translations[0];
+    if (typeof t === 'string' && t.trim()) return t;
+    if (t && typeof t.translated_text === 'string' && t.translated_text.trim()) {
+      return t.translated_text;
+    }
+  }
+
+  return '';
+}
+
+/**
  * Workers AI 翻译。按顺序试：专用翻译模型 m2m100 → 通用 instruct 模型（提示词）。
  * 前一个报错（模型下线、参数不认、额度不足）就换下一个，全都不行才返回空。
  */
@@ -4061,10 +4110,38 @@ async function handleAdminBan(env, request) {
       let from = Number(body.from) || 0;
       let until = Number(body.until) || 0;
 
-      // 先按客户端原始值校验：结束时间必须晚于开始时间。
+      // 时间戳范围校验：超出 JS Date 能表示的范围（约 ±8.64e15）会让
+      // 服务端存下非法值、前端 new Date() 抛 RangeError，整个封禁弹窗渲染失败。
+      // 这里限定在 2020-01-01 ~ 2200-01-01 之间，足够覆盖任何正常用法。
+      const TS_MIN = Date.UTC(2020, 0, 1);
+      const TS_MAX = Date.UTC(2200, 0, 1);
+      const tsOk = (v) => Number.isFinite(v) && v >= TS_MIN && v <= TS_MAX;
+      if (from && !tsOk(from)) {
+        return json({ ok: false, message: '封禁开始时间不在合理范围内' }, 400);
+      }
+      if (until && !tsOk(until)) {
+        return json({ ok: false, message: '封禁结束时间不在合理范围内' }, 400);
+      }
+
+      // 结束时间必须晚于开始时间。
       // 必须放在「时钟修正」之前，否则非法输入会被悄悄夹成 1 秒而不报错。
       if (until && from && until <= from) {
     return json({ ok: false, message: '封禁结束时间必须晚于开始时间' }, 400);
+      }
+
+      // 起止时间都在过去 → 这条封禁一建立就已过期，等于没封。
+      // 分开判断，好给出准确原因（原来统一报「结束必须晚于开始」，误导管理员）。
+      if (until && until <= now) {
+        return json({ ok: false, message: '封禁结束时间已经过去，请选择未来的时间' }, 400);
+      }
+      // 只给了开始时间而且还在过去：语义不明（是「从现在起永久封」还是「补一个历史封禁」？）。
+      // 按「从现在起永久封」处理会更危险 —— 管理员可能只想补个记录。
+      // 这里明确要求：要么开始时间在未来，要么干脆不填开始时间。
+      if (from && from < now - 60000 && !until) {
+        return json({
+          ok: false,
+          message: '开始时间已过去。若要「从现在起永久封禁」，请把开始时间留空',
+        }, 400);
       }
 
       // 客户端时钟可能比服务端快/慢几秒。开始时间就在此刻附近时按服务端时间算，
